@@ -41,6 +41,13 @@ describe('parseInvoiceWorkbook', () => {
     expect(result.issues[0].message).toContain('duplicado')
   })
 
+  it('parses spreadsheet decimal values with US separators as well', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '1,234.50', IVA: '259.25', Total: '1,493.75' }]))
+    expect(result.valid[0]?.netAmount).toBe(1234.5)
+    expect(result.valid[0]?.vatAmount).toBe(259.25)
+    expect(result.valid[0]?.totalAmount).toBe(1493.75)
+  })
+
   it('reports missing required columns', () => {
     const result = parseInvoiceWorkbook(makeWorkbook([{ CUIT: '30-12345678-9', Fecha: '10/11/2026' }]))
     expect(result.valid).toHaveLength(0)
