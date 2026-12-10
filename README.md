@@ -36,6 +36,7 @@ npm run build
 
 - Panel de resumen con métricas demostrativas.
 - Listado de clientes ficticios con búsqueda y filtro por estado.
+- Importador local CSV/XLSX para comprobantes, con normalización, validación básica y detección de duplicados dentro del archivo.
 - Selector de cliente y período para iniciar el flujo de informe.
 - Avisos explícitos cuando se intenta consultar ARCA sin conexión habilitada.
 - Diseño responsive para escritorio y móvil, con soporte de movimiento reducido.
@@ -44,7 +45,7 @@ npm run build
 ## Próximos incrementos
 
 1. Persistencia PostgreSQL y autenticación.
-2. Importación CSV/XLSX con validación de origen y duplicados.
+2. Persistencia segura de importaciones y detección de duplicados entre archivos.
 3. Modelo normalizado de comprobantes y períodos fiscales.
 4. Motor de cálculo fiscal con reglas versionadas y pruebas profesionales.
 5. Conectores ARCA habilitados y probados en homologación.
@@ -52,4 +53,4 @@ npm run build
 
 ## Seguridad
 
-No solicitar ni almacenar claves fiscales personales. Los certificados y secretos de integración, cuando corresponda, deberán residir en un gestor de secretos y ser utilizados únicamente por procesos backend autorizados.
+No solicitar ni almacenar claves fiscales personales. El importador actual procesa archivos localmente en el navegador y no los transmite ni persiste. Los certificados y secretos de integración, cuando corresponda, deberán residir en un gestor de secretos y ser utilizados únicamente por procesos backend autorizados.
