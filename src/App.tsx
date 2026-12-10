@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Activity, ArrowDownToLine, ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, FileBarChart2, FileCheck2, FileClock, FileSpreadsheet, LayoutDashboard, Menu, Plus, Search, Settings2, ShieldCheck, Users, WalletCards, X } from 'lucide-react'
 import { demoClients, type ClientStatus } from './data'
+import { parseInvoiceWorkbook } from './importer'
 
 const statusClass: Record<ClientStatus, string> = { 'Al día': 'status status--ok', Pendiente: 'status status--pending', 'En revisión': 'status status--review' }
 
@@ -11,11 +12,30 @@ function App() {
   const [selectedClient, setSelectedClient] = useState('')
   const [notice, setNotice] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
+  const [importSummary, setImportSummary] = useState<{ name: string; valid: number; invalid: number; duplicates: number } | null>(null)
+  const [importError, setImportError] = useState('')
 
   const filteredClients = useMemo(() => demoClients.filter((client) => {
     const matchesQuery = `${client.name} ${client.cuit}`.toLowerCase().includes(query.toLowerCase())
     return matchesQuery && (status === 'Todos' || client.status === status)
   }), [query, status])
+
+  const handleImport = async (file?: File) => {
+    if (!file) return
+    setImportError('')
+    setImportSummary(null)
+    if (!/\\.(csv|xlsx)$/i.test(file.name)) {
+      setImportError('Formato no compatible. Seleccioná un archivo CSV o XLSX.')
+      return
+    }
+    try {
+      const result = parseInvoiceWorkbook(await file.arrayBuffer())
+      setImportSummary({ name: file.name, valid: result.valid.length, invalid: result.issues.length, duplicates: result.duplicates })
+      if (result.valid.length === 0 && result.issues.length > 0) setImportError(result.issues[0].message)
+    } catch {
+      setImportError('No se pudo leer el archivo. Verificá que no esté dañado o protegido con contraseña.')
+    }
+  }
 
   const requestReport = () => {
     if (!selectedClient) {
@@ -66,6 +86,13 @@ function App() {
             </div>
 
             <aside className="panel report-panel" id="informes"><div className="panel-heading"><div><h2>Generar informe</h2><p>Prepará una nueva consulta.</p></div><div className="report-heading-icon"><FileBarChart2 size={19} /></div></div><div className="form-field"><label htmlFor="report-client">Cliente</label><select id="report-client" value={selectedClient} onChange={(event) => setSelectedClient(event.target.value)}><option value="">Seleccionar cliente</option>{demoClients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></div><div className="form-field"><label htmlFor="report-period">Período fiscal</label><select id="report-period" value={period} onChange={(event) => setPeriod(event.target.value)}><option>Noviembre 2026</option><option>Octubre 2026</option><option>Septiembre 2026</option></select></div><div className="report-includes"><span>EL INFORME INCLUIRÁ</span><div><Check size={15} /> Ventas y compras</div><div><Check size={15} /> IVA débito y crédito</div><div><Check size={15} /> Saldo anterior informado</div></div><button className="primary-button report-button" onClick={requestReport}><FileBarChart2 size={17} /> Preparar informe</button><p className="report-disclaimer"><ShieldCheck size={14} /> La consulta real requiere autorización y conexión habilitada con ARCA.</p></aside>
+          </section>
+
+          <section className="panel import-panel" id="importaciones">
+            <div className="panel-heading"><div><h2>Importar comprobantes</h2><p>Validación local de archivos exportados desde ARCA.</p></div><div className="report-heading-icon"><FileSpreadsheet size={19} /></div></div>
+            <div className="import-content"><div className="import-copy"><strong>Ventas y compras en un solo paso</strong><span>Subí un archivo CSV o XLSX para revisar columnas, importes y comprobantes duplicados antes de incorporarlos al sistema.</span><small>El archivo se procesa en este navegador. Todavía no se guarda ni se envía a un servidor.</small></div><label className="upload-button"><ArrowDownToLine size={16} /> Seleccionar archivo<input type="file" accept=".csv,.xlsx" onChange={(event) => { void handleImport(event.currentTarget.files?.[0]); event.currentTarget.value = '' }} /></label></div>
+            {importError && <div className="import-feedback import-feedback--error" role="alert">{importError}</div>}
+            {importSummary && <div className="import-result" role="status"><div className="import-result-title"><strong>{importSummary.name}</strong><span>Procesamiento local completado</span></div><div className="import-result-stats"><span><strong>{importSummary.valid}</strong> válidos</span><span><strong>{importSummary.invalid}</strong> observaciones</span><span><strong>{importSummary.duplicates}</strong> duplicados</span></div></div>}
           </section>
 
           <section className="panel activity-panel" id="historial"><div className="panel-heading"><div><h2>Actividad reciente</h2><p>Últimos movimientos registrados en el panel.</p></div><button className="text-button" onClick={() => setNotice('El historial completo estará disponible cuando se integre la persistencia de datos.')}>Ver historial <ArrowUpRight size={15} /></button></div><div className="activity-list"><div className="activity-item"><div className="activity-icon activity-icon--green"><FileCheck2 size={17} /></div><div className="activity-copy"><strong>Informe preparado · Andes Distribuciones S.A.</strong><span>Período noviembre 2026 · Datos de demostración</span></div><time>Hoy, 10:42</time><span className="activity-tag">Demo</span></div><div className="activity-item"><div className="activity-icon activity-icon--blue"><ArrowDownToLine size={17} /></div><div className="activity-copy"><strong>Archivo importado · Bodega del Parque S.A.</strong><span>Comprobantes de compras · Datos de demostración</span></div><time>Ayer, 16:18</time><span className="activity-tag">Demo</span></div><div className="activity-item"><div className="activity-icon activity-icon--amber"><WalletCards size={17} /></div><div className="activity-copy"><strong>Revisión pendiente · Cuyo Servicios SRL</strong><span>Falta incorporar saldo anterior</span></div><time>09 dic, 11:05</time><span className="activity-tag">Demo</span></div></div></section>
