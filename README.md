@@ -21,7 +21,19 @@ Plataforma privada para centralizar la recopilación, validación y generación 
 ```bash
 npm install
 npm run dev
+
+# En otra terminal
+npm run dev:api
 ```
+
+## API inicial
+
+- `GET /api/health`: estado del proceso API.
+- `GET /api/ready`: comprueba disponibilidad de `DATABASE_URL`; responde 503 si no está configurada o no puede conectarse.
+- `WEB_ORIGIN`: lista de orígenes web permitidos separados por coma.
+- `PORT`: puerto HTTP (por defecto 3001).
+
+La API todavía no expone datos de clientes ni endpoints fiscales. La persistencia y autenticación se implementarán antes de habilitar operaciones con datos reales.
 
 ## Validaciones
 
