@@ -24,7 +24,7 @@ function App() {
     if (!file) return
     setImportError('')
     setImportSummary(null)
-    if (!/\\.(csv|xlsx)$/i.test(file.name)) {
+    if (!/\.(csv|xlsx)$/i.test(file.name)) {
       setImportError('Formato no compatible. Seleccioná un archivo CSV o XLSX.')
       return
     }
