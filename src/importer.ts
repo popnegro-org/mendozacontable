@@ -42,8 +42,10 @@ function parseAmount(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   if (typeof value !== 'string' || !value.trim()) return null
   let normalized = value.replace(/[$\s]/g, '')
-  if (normalized.includes(',') && normalized.includes('.')) normalized = normalized.replace(/\./g, '').replace(',', '.')
-  else if (normalized.includes(',')) normalized = normalized.replace(',', '.')
+  if (normalized.includes(',') && normalized.includes('.')) {
+    if (normalized.lastIndexOf(',') > normalized.lastIndexOf('.')) normalized = normalized.replace(/\./g, '').replace(',', '.')
+    else normalized = normalized.replace(/,/g, '')
+  } else if (normalized.includes(',')) normalized = normalized.replace(',', '.')
   const parsed = Number(normalized)
   return Number.isFinite(parsed) ? parsed : null
 }
@@ -63,7 +65,7 @@ export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
   if (!sheet) return { valid: [], issues: [{ rowNumber: 0, message: 'El archivo no contiene hojas con datos.' }], duplicates: 0 }
 
-  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: true })
+  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false })
   if (rows.length === 0) return { valid: [], issues: [{ rowNumber: 1, message: 'No se encontraron filas de comprobantes.' }], duplicates: 0 }
 
   const headers = new Map<string, string>()
