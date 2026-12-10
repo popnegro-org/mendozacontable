@@ -35,14 +35,14 @@ const aliases: Record<keyof Omit<NormalizedInvoice, 'rowNumber'>, string[]> = {
 }
 
 function normalizeHeader(value: string): string {
-  return value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ')
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')
 }
 
 function parseAmount(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value
   if (typeof value !== 'string' || !value.trim()) return null
-  let normalized = value.replace(/[$\\s]/g, '')
-  if (normalized.includes(',') && normalized.includes('.')) normalized = normalized.replace(/\\./g, '').replace(',', '.')
+  let normalized = value.replace(/[$\s]/g, '')
+  if (normalized.includes(',') && normalized.includes('.')) normalized = normalized.replace(/\./g, '').replace(',', '.')
   else if (normalized.includes(',')) normalized = normalized.replace(',', '.')
   const parsed = Number(normalized)
   return Number.isFinite(parsed) ? parsed : null
@@ -52,9 +52,9 @@ function parseDate(value: unknown): string | null {
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10)
   if (typeof value !== 'string' && typeof value !== 'number') return null
   const text = String(value).trim()
-  const local = text.match(/^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})$/)
+  const local = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/)
   if (local) return `${local[3]}-${local[2].padStart(2, '0')}-${local[1].padStart(2, '0')}`
-  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) return text
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text
   return null
 }
 
@@ -83,16 +83,16 @@ export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
   rows.forEach((row, index) => {
     const rowNumber = index + 2
     const get = (field: keyof typeof columns) => row[columns[field] as string]
-    const cuit = String(get('cuit')).replace(/\\D/g, '')
+    const cuit = String(get('cuit')).replace(/\D/g, '')
     const type = String(get('type')).trim()
     const date = parseDate(get('date'))
-    const pointOfSale = String(get('pointOfSale')).replace(/\\.0$/, '').trim()
-    const number = String(get('number')).replace(/\\.0$/, '').trim()
+    const pointOfSale = String(get('pointOfSale')).replace(/\.0$/, '').trim()
+    const number = String(get('number')).replace(/\.0$/, '').trim()
     const netAmount = parseAmount(get('netAmount'))
     const vatAmount = parseAmount(get('vatAmount'))
     const totalAmount = parseAmount(get('totalAmount'))
     const errors: string[] = []
-    if (!/^\\d{11}$/.test(cuit)) errors.push('CUIT inválido')
+    if (!/^\d{11}$/.test(cuit)) errors.push('CUIT inválido')
     if (!type) errors.push('tipo de comprobante faltante')
     if (!date) errors.push('fecha inválida')
     if (!pointOfSale) errors.push('punto de venta faltante')
