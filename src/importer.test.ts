@@ -9,7 +9,7 @@ function makeWorkbook(rows: Record<string, unknown>[]): ArrayBuffer {
 }
 
 const validRow = {
-  CUIT: '30-12345678-9',
+  CUIT: '30-12345678-1',
   'Tipo de comprobante': 'Factura A',
   Fecha: '10/11/2026',
   'Punto de venta': '00003',
@@ -48,8 +48,20 @@ describe('parseInvoiceWorkbook', () => {
     expect(result.valid[0]?.totalAmount).toBe(1493.75)
   })
 
+  it('rejects impossible calendar dates', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, Fecha: '31/02/2026' }]))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('fecha inválida')
+  })
+
+  it('rejects an incorrect CUIT check digit', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, CUIT: '30-12345678-9' }]))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('dígito verificador')
+  })
+
   it('reports missing required columns', () => {
-    const result = parseInvoiceWorkbook(makeWorkbook([{ CUIT: '30-12345678-9', Fecha: '10/11/2026' }]))
+    const result = parseInvoiceWorkbook(makeWorkbook([{ CUIT: '30-12345678-1', Fecha: '10/11/2026' }]))
     expect(result.valid).toHaveLength(0)
     expect(result.issues[0].message).toContain('Faltan columnas obligatorias')
   })
