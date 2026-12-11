@@ -23,7 +23,7 @@ describe('parseInvoiceWorkbook', () => {
   it('normalizes valid spreadsheet rows and Argentine decimal notation', () => {
     const result = parseInvoiceWorkbook(makeWorkbook([validRow]))
     expect(result.valid).toHaveLength(1)
-    expect(result.valid[0]).toMatchObject({ cuit: '30123456789', date: '2026-11-10', netAmount: 1234.5, vatAmount: 259.25, totalAmount: 1493.75 })
+    expect(result.valid[0]).toMatchObject({ cuit: '30123456781', date: '2026-11-10', netAmount: 1234.5, vatAmount: 259.25, totalAmount: 1493.75 })
     expect(result.issues).toHaveLength(0)
   })
 
