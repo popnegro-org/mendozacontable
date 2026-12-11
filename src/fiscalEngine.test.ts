@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { calculateIvaPeriod } from './fiscalEngine'
+
+describe('calculateIvaPeriod', () => {
+  it('calculates a preliminary technical balance with previous technical balance', () => {
+    const result = calculateIvaPeriod({
+      entries: [
+        { id: 'sale-1', component: 'debit', amount: 1785000, computable: true },
+        { id: 'purchase-1', component: 'credit', amount: 672000, computable: true },
+      ],
+      previousTechnicalBalance: 150000,
+      previousFreeAvailabilityBalance: 25000,
+    })
+
+    expect(result).toMatchObject({
+      debitFiscal: 1785000,
+      creditFiscal: 672000,
+      previousTechnicalBalance: 150000,
+      previousFreeAvailabilityBalance: 25000,
+      technicalBalance: 963000,
+      requiresReview: false,
+      entryCount: 2,
+    })
+  })
+
+  it('excludes non-computable entries and flags professional review', () => {
+    const result = calculateIvaPeriod({
+      entries: [{ id: 'purchase-1', component: 'credit', amount: 100, computable: false }],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    })
+    expect(result.creditFiscal).toBe(0)
+    expect(result.requiresReview).toBe(true)
+  })
+
+  it('rounds currency to cents', () => {
+    const result = calculateIvaPeriod({
+      entries: [{ id: 'sale-1', component: 'debit', amount: 10.105, computable: true }],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    })
+    expect(result.debitFiscal).toBe(10.11)
+  })
+
+  it('rejects duplicate identifiers', () => {
+    expect(() => calculateIvaPeriod({
+      entries: [
+        { id: 'same', component: 'debit', amount: 10, computable: true },
+        { id: 'same', component: 'credit', amount: 5, computable: true },
+      ],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    })).toThrow('Concepto duplicado')
+  })
+
+  it('rejects negative or non-finite amounts', () => {
+    expect(() => calculateIvaPeriod({
+      entries: [{ id: 'sale-1', component: 'debit', amount: -1, computable: true }],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    })).toThrow('no negativo')
+  })
+})
