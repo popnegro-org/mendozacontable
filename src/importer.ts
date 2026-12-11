@@ -51,7 +51,7 @@ function parseAmount(value: unknown): number | null {
 }
 
 function isValidCuit(value: string): boolean {
-  if (!/^\\d{11}$/.test(value)) return false
+  if (!/^\d{11}$/.test(value)) return false
   const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
   const sum = weights.reduce((total, weight, index) => total + Number(value[index]) * weight, 0)
   const remainder = sum % 11
@@ -69,8 +69,17 @@ function parseDate(value: unknown): string | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null
   const text = String(value).trim()
   const local = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/)
-  if (local) {\n    const day = Number(local[1])\n    const month = Number(local[2])\n    const year = Number(local[3])\n    if (!isValidCalendarDate(year, month, day)) return null\n    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`\n  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text
+  if (local) {
+    const day = Number(local[1])
+    const month = Number(local[2])
+    const year = Number(local[3])
+    if (!isValidCalendarDate(year, month, day)) return null
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const [year, month, day] = text.split('-').map(Number)
+    return isValidCalendarDate(year, month, day) ? text : null
+  }
   return null
 }
 
@@ -108,7 +117,7 @@ export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
     const vatAmount = parseAmount(get('vatAmount'))
     const totalAmount = parseAmount(get('totalAmount'))
     const errors: string[] = []
-    if (!/^\d{11}$/.test(cuit)) errors.push('CUIT inválido')
+    if (!isValidCuit(cuit)) errors.push('CUIT inválido o dígito verificador incorrecto')
     if (!type) errors.push('tipo de comprobante faltante')
     if (!date) errors.push('fecha inválida')
     if (!pointOfSale) errors.push('punto de venta faltante')
