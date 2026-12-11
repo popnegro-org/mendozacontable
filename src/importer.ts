@@ -50,12 +50,26 @@ function parseAmount(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
+function isValidCuit(value: string): boolean {
+  if (!/^\\d{11}$/.test(value)) return false
+  const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+  const sum = weights.reduce((total, weight, index) => total + Number(value[index]) * weight, 0)
+  const remainder = sum % 11
+  const checkDigit = remainder === 0 ? 0 : remainder === 1 ? 9 : 11 - remainder
+  return checkDigit === Number(value[10])
+}
+
+function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+}
+
 function parseDate(value: unknown): string | null {
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10)
   if (typeof value !== 'string' && typeof value !== 'number') return null
   const text = String(value).trim()
   const local = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/)
-  if (local) return `${local[3]}-${local[2].padStart(2, '0')}-${local[1].padStart(2, '0')}`
+  if (local) {\n    const day = Number(local[1])\n    const month = Number(local[2])\n    const year = Number(local[3])\n    if (!isValidCalendarDate(year, month, day)) return null\n    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`\n  }
   if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text
   return null
 }
