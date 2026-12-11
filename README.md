@@ -54,6 +54,12 @@ npm run build
 - Diseño responsive para escritorio y móvil, con soporte de movimiento reducido.
 - Pruebas iniciales de integridad de datos de demostración.
 
+## Motor preliminar de IVA
+
+Se incorporó `src/fiscalEngine.ts`, un módulo puro que agrega conceptos fiscales previamente clasificados como débito o crédito computable. Conserva por separado los saldos técnicos y de libre disponibilidad anteriores, redondea a centavos, detecta identificadores duplicados y marca conceptos no computables para revisión.
+
+**Límite funcional:** este motor no clasifica comprobantes automáticamente, no determina el impuesto definitivo y no reemplaza la revisión profesional. Los datos de entrada deben provenir de fuentes verificadas y reglas fiscales aprobadas.
+
 ## Próximos incrementos
 
 1. Persistencia PostgreSQL y autenticación.
