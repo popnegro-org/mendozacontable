@@ -119,7 +119,7 @@ export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
     const rowNumber = index + 2
     const get = (field: keyof typeof columns) => row[columns[field] as string]
     const cuit = String(get('cuit')).replace(/\D/g, '')
-    const type = String(get('type)).trim()
+    const type = String(get('type')).trim()
     const date = parseDate(get('date'))
     const pointOfSale = String(get('pointOfSale')).replace(/\.0$/, '').trim()
     const number = String(get('number')).replace(/\.0$/, '').trim()
