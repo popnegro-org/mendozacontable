@@ -27,6 +27,10 @@ function App() {
       setImportError('Formato no compatible. Seleccioná un archivo CSV o XLSX.')
       return
     }
+    if (file.size > 10 * 1024 * 1024) {
+      setImportError('El archivo supera el límite de 10 MB. Dividilo en archivos más pequeños e intentá nuevamente.')
+      return
+    }
     try {
       const { parseInvoiceWorkbook } = await import('./importer')
       const result = parseInvoiceWorkbook(await file.arrayBuffer())
