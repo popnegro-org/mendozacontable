@@ -1,6 +1,26 @@
-import { Auth0Provider } from '@auth0/auth0-react'
+import { Auth0Provider, useAuth0 } from '@auth0/auth0-react'
 import App from './App'
 import { auth0Config, isAuth0Configured } from './auth-config'
+
+function AuthGate() {
+  const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0()
+
+  if (isLoading) return <main className="auth-gate"><p>Verificando acceso…</p></main>
+  if (!isAuthenticated) {
+    return (
+      <main className="auth-gate">
+        <section className="auth-gate-card">
+          <div className="brand-mark">M</div>
+          <h1>Martínez Contable</h1>
+          <p>Ingresá con tu cuenta autorizada para acceder al panel de gestión.</p>
+          <button className="auth-button" onClick={() => void loginWithRedirect()}>Iniciar sesión</button>
+        </section>
+      </main>
+    )
+  }
+
+  return <App authEnabled />
+}
 
 export default function AuthApp() {
   if (!isAuth0Configured) return <App authEnabled={false} />
@@ -16,7 +36,7 @@ export default function AuthApp() {
       useRefreshTokens
       cacheLocation="memory"
     >
-      <App authEnabled />
+      <AuthGate />
     </Auth0Provider>
   )
 }
