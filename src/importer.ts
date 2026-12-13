@@ -84,7 +84,17 @@ function parseDate(value: unknown): string | null {
 }
 
 export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
-  const workbook = XLSX.read(buffer, { type: 'array', cellDates: true })
+  // The official SheetJS build includes security fixes absent from the stale npm registry package.
+  // This importer only needs cell values; formulas, HTML and style metadata are deliberately disabled.
+  const workbook = XLSX.read(buffer, {
+    type: 'array',
+    cellDates: true,
+    cellFormula: false,
+    cellHTML: false,
+    cellStyles: false,
+    bookVBA: false,
+    bookFiles: false,
+  })
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
   if (!sheet) return { valid: [], issues: [{ rowNumber: 0, message: 'El archivo no contiene hojas con datos.' }], duplicates: 0 }
 
@@ -109,7 +119,7 @@ export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
     const rowNumber = index + 2
     const get = (field: keyof typeof columns) => row[columns[field] as string]
     const cuit = String(get('cuit')).replace(/\D/g, '')
-    const type = String(get('type')).trim()
+    const type = String(get('type)).trim()
     const date = parseDate(get('date'))
     const pointOfSale = String(get('pointOfSale')).replace(/\.0$/, '').trim()
     const number = String(get('number')).replace(/\.0$/, '').trim()
