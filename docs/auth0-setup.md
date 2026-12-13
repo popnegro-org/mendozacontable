@@ -1,54 +1,48 @@
 # Auth0 y Vercel
 
-La aplicación web es una SPA React/Vite desplegada en Vercel. Auth0 autentica al usuario en el navegador; la API Express valida por separado los access tokens JWT. La interfaz de demostración queda visible solo cuando Auth0 está configurado y existe una sesión. Si las variables públicas no están configuradas, el panel conserva el modo demostración con datos ficticios.
+La aplicación web es una SPA React/Vite desplegada en Vercel. Auth0 autentica al usuario en el navegador; la API Express valida por separado los access tokens JWT. La interfaz exige una sesión Auth0 cuando las variables públicas están configuradas. Sin ellas, conserva el modo demostración con datos ficticios.
 
-## 1. Crear la aplicación Auth0
+## 1. Aplicación y API Auth0
 
-En Auth0 Dashboard, crear una aplicación **Single Page Application** y una API identificada por un audience propio, por ejemplo:
+La SPA debe ser de tipo **Single Page Application**. La API debe usar el Identifier configurado como audience y el algoritmo de firma **RS256**.
 
-`https://api.martinezcontable.com`
+En Auth0 Dashboard → Applications → Applications → [SPA] → Settings, registrar el alias estable de la rama candidata:
 
-Configurar en la aplicación SPA:
+- Allowed Callback URLs: `https://mendozacontable-git-pmv-validation-candidate-popnegros-projects.vercel.app/`
+- Allowed Logout URLs: `https://mendozacontable-git-pmv-validation-candidate-popnegros-projects.vercel.app/`
+- Allowed Web Origins: `https://mendozacontable-git-pmv-validation-candidate-popnegros-projects.vercel.app`
+- Allowed Origins (CORS): agregar el mismo origen si la configuración del tenant lo requiere.
 
-- Allowed Callback URLs: URL del Preview de Vercel y dominio final, cada uno terminado en `/`.
-- Allowed Logout URLs: las mismas URLs.
-- Allowed Web Origins: los mismos orígenes, sin ruta.
-- Allowed Origins (CORS): los mismos orígenes si el SDK/API lo requiere.
+El alias estable evita tener que actualizar Auth0 en cada nuevo deployment. Para probar una URL de deployment puntual, agregar también su origen exacto temporalmente.
 
-Para el Preview actual, usar:
-- Callback / Logout: `https://mendozacontable-8q1t7badf-popnegros-projects.vercel.app/`
-- Web Origin: `https://mendozacontable-8q1t7badf-popnegros-projects.vercel.app`
+## 2. Variables Vercel
 
-Añadir también el alias estable de Preview si se utiliza. No registrar URLs efímeras de cada deployment como única callback.
+El proyecto `mendozacontable` tiene estas variables configuradas en **Preview exclusivamente**:
 
-En la API de Auth0, habilitar RS256 y usar el mismo Audience configurado en el frontend y en el backend.
-
-## 2. Variables de Vercel
-
-En **Project → Settings → Environment Variables**, crear para Preview y Production según corresponda:
-
-- `VITE_AUTH0_DOMAIN`: dominio del tenant Auth0, sin `https://`.
-- `VITE_AUTH0_CLIENT_ID`: Client ID de la SPA.
+- `VITE_AUTH0_DOMAIN`: dominio del tenant, sin protocolo.
+- `VITE_AUTH0_CLIENT_ID`: Client ID público de la SPA.
 - `VITE_AUTH0_AUDIENCE`: Identifier de la API Auth0.
 
-Son variables públicas de configuración del cliente; nunca colocar Client Secret ni AUTH0_SECRET en variables `VITE_*`. Después de guardarlas, generar un nuevo deployment Preview para incorporar los valores al bundle.
+Se almacenan cifradas en Vercel. Los valores `VITE_*` se incorporan al bundle del navegador y, por tanto, no deben contener secretos. No colocar Client Secret ni tokens en variables `VITE_*`.
+
+Cada cambio de variables requiere un nuevo deployment Preview para incorporarse al bundle. El deployment validado más reciente debe consultarse en Vercel; no usar URLs efímeras antiguas.
 
 ## 3. Variables del servidor API
 
-En el entorno donde se ejecute Express (Render u otro Node host), configurar:
+En el entorno donde se ejecute Express (Render u otro host Node), configurar:
 
-- `AUTH0_ISSUER_BASE_URL`: issuer del tenant, con `https://` y barra final.
+- `AUTH0_ISSUER_BASE_URL`: `https://<AUTH0_DOMAIN>/` (con protocolo y barra final).
 - `AUTH0_AUDIENCE`: el mismo Identifier de la API.
 - `WEB_ORIGIN`: origen del frontend autorizado.
 
-El middleware `requireAuth` valida firma RS256, issuer y audience. `GET /api/auth/me` permite comprobar la identidad autenticada. Sin configuración, responde 503; sin bearer token válido, rechaza la petición. No se debe exponer una ruta de datos fiscales sin este middleware.
+Estas variables pertenecen al host de la API, no necesariamente al proyecto frontend de Vercel. El middleware `requireAuth` valida firma RS256, issuer y audience. `GET /api/auth/me` permite comprobar la identidad autenticada. Sin configuración responde 503; sin bearer token válido rechaza la petición.
 
 ## 4. Verificación requerida
 
-1. Configurar los valores reales de Auth0 en Vercel y en el host de API.
-2. Probar login, callback, refresh y logout en Preview.
+1. Confirmar que el dominio, Client ID y API Identifier pertenecen al mismo tenant y a la SPA/API correctas.
+2. Probar login, callback y logout desde el alias estable de Preview.
 3. Obtener un access token para el audience de la API y comprobar `GET /api/auth/me`.
 4. Confirmar que una petición sin token devuelve 401 y que un token con issuer/audience incorrectos es rechazado.
-5. Repetir en Production solo después de validar Preview.
+5. Repetir en Production solo después de validar Preview y autorizar su configuración.
 
-La integración de código no configura automáticamente un tenant Auth0 ni crea credenciales. No se han creado secretos ni se han cambiado variables de Vercel porque el proyecto todavía no dispone de los valores reales del tenant.
+La configuración de Auth0 no completa por sí sola la autorización multiempresa. Antes de habilitar datos fiscales, el backend debe resolver membership/tenant a partir de la identidad autenticada y aplicar controles de acceso y RLS.
