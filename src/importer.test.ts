@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
 import { parseInvoiceWorkbook } from './importer'
 
-function makeWorkbook(rows: Record<string, unknown>[]): ArrayBuffer {
+function makeWorkbook(rows: Record<string, unknown>[], range?: string): ArrayBuffer {
   const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), 'Comprobantes')
+  const sheet = XLSX.utils.json_to_sheet(rows)
+  if (range) sheet['!ref'] = range
+  XLSX.utils.book_append_sheet(workbook, sheet, 'Comprobantes')
   return XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
 }
 
@@ -58,6 +60,18 @@ describe('parseInvoiceWorkbook', () => {
     const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, CUIT: '30-12345678-9' }]))
     expect(result.valid).toHaveLength(0)
     expect(result.issues[0].message).toContain('dígito verificador')
+  })
+
+  it('rejects worksheets that exceed the row limit before materializing rows', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([validRow], 'A1:H50002'))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('50.000 comprobantes')
+  })
+
+  it('rejects worksheets that exceed the column limit', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([validRow], 'A1:CW2'))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('100 columnas')
   })
 
   it('reports missing required columns', () => {
