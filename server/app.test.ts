@@ -20,6 +20,21 @@ describe('API health endpoints', () => {
     expect(response.body.reason).toBe('database_not_configured')
   })
 
+  it('fails closed when Auth0 API configuration is missing', async () => {
+    vi.stubEnv('AUTH0_ISSUER_BASE_URL', '')
+    vi.stubEnv('AUTH0_AUDIENCE', '')
+    const response = await request(app).get('/api/auth/me')
+    expect(response.status).toBe(503)
+    expect(response.body).toEqual({ error: 'authentication_not_configured' })
+  })
+
+  it('rejects requests without an Auth0 bearer token', async () => {
+    vi.stubEnv('AUTH0_ISSUER_BASE_URL', 'https://example.auth0.com/')
+    vi.stubEnv('AUTH0_AUDIENCE', 'https://api.example.com')
+    const response = await request(app).get('/api/auth/me')
+    expect(response.status).toBe(401)
+  })
+
   it('returns JSON for unknown routes', async () => {
     const response = await request(app).get('/api/unknown')
     expect(response.status).toBe(404)
