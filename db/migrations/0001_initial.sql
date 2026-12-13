@@ -40,11 +40,12 @@ CREATE TABLE IF NOT EXISTS tax_periods (
   tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE RESTRICT,
   client_id uuid NOT NULL,
   tax_type text NOT NULL DEFAULT 'IVA' CHECK (tax_type IN ('IVA')),
-  period char(6) NOT NULL CHECK (period ~ '^[0-9]{6}$'),
+  period char(6) NOT NULL CHECK (period ~ '^[0-9]{4}(0[1-9]|1[0-2])$'),
   status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'processing', 'review', 'approved', 'closed')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, id),
+  UNIQUE (tenant_id, id, client_id),
   UNIQUE (tenant_id, client_id, tax_type, period),
   FOREIGN KEY (tenant_id, client_id) REFERENCES clients(tenant_id, id) ON DELETE RESTRICT
 );
@@ -62,8 +63,9 @@ CREATE TABLE IF NOT EXISTS imports (
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, id),
   UNIQUE (tenant_id, client_id, sha256),
+  UNIQUE (tenant_id, id, client_id, tax_period_id),
   FOREIGN KEY (tenant_id, client_id) REFERENCES clients(tenant_id, id) ON DELETE RESTRICT,
-  FOREIGN KEY (tenant_id, tax_period_id) REFERENCES tax_periods(tenant_id, id) ON DELETE RESTRICT
+  FOREIGN KEY (tenant_id, tax_period_id, client_id) REFERENCES tax_periods(tenant_id, id, client_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS invoices (
@@ -87,8 +89,8 @@ CREATE TABLE IF NOT EXISTS invoices (
   UNIQUE (tenant_id, id),
   UNIQUE (tenant_id, client_id, issuer_cuit, document_type, point_of_sale, document_number),
   FOREIGN KEY (tenant_id, client_id) REFERENCES clients(tenant_id, id) ON DELETE RESTRICT,
-  FOREIGN KEY (tenant_id, tax_period_id) REFERENCES tax_periods(tenant_id, id) ON DELETE RESTRICT,
-  FOREIGN KEY (tenant_id, import_id) REFERENCES imports(tenant_id, id) ON DELETE RESTRICT
+  FOREIGN KEY (tenant_id, tax_period_id, client_id) REFERENCES tax_periods(tenant_id, id, client_id) ON DELETE RESTRICT,
+  FOREIGN KEY (tenant_id, import_id, client_id, tax_period_id) REFERENCES imports(tenant_id, id, client_id, tax_period_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS audit_events (
