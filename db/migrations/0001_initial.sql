@@ -88,8 +88,7 @@ CREATE TABLE IF NOT EXISTS invoices (
   UNIQUE (tenant_id, client_id, issuer_cuit, document_type, point_of_sale, document_number),
   FOREIGN KEY (tenant_id, client_id) REFERENCES clients(tenant_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (tenant_id, tax_period_id) REFERENCES tax_periods(tenant_id, id) ON DELETE RESTRICT,
-  FOREIGN KEY (tenant_id, import_id) REFERENCES imports(tenant_id, id) ON DELETE RESTRICT,
-  CONSTRAINT invoices_amount_consistency CHECK (total_amount >= net_amount + vat_amount)
+  FOREIGN KEY (tenant_id, import_id) REFERENCES imports(tenant_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS audit_events (
@@ -124,6 +123,11 @@ ALTER TABLE imports FORCE ROW LEVEL SECURITY;
 ALTER TABLE invoices FORCE ROW LEVEL SECURITY;
 ALTER TABLE audit_events FORCE ROW LEVEL SECURITY;
 
+-- The API sets app.auth_subject from a verified identity token, reads memberships,
+-- then sets app.tenant_id inside the same transaction after tenant selection.
+CREATE POLICY memberships_identity_lookup ON memberships
+  FOR SELECT
+  USING (auth_subject = nullif(current_setting('app.auth_subject', true), ''));
 CREATE POLICY memberships_tenant_isolation ON memberships
   USING (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
   WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
