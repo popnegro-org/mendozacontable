@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Activity, ArrowDownToLine, ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, FileBarChart2, FileCheck2, FileClock, FileSpreadsheet, LayoutDashboard, Menu, Plus, Search, Settings2, ShieldCheck, Users, WalletCards, X } from 'lucide-react'
 import { demoClients, type ClientStatus } from './data'
-import { parseInvoiceWorkbook } from './importer'
 
 const statusClass: Record<ClientStatus, string> = { 'Al día': 'status status--ok', Pendiente: 'status status--pending', 'En revisión': 'status status--review' }
 
@@ -29,6 +28,7 @@ function App() {
       return
     }
     try {
+      const { parseInvoiceWorkbook } = await import('./importer')
       const result = parseInvoiceWorkbook(await file.arrayBuffer())
       setImportSummary({ name: file.name, valid: result.valid.length, invalid: result.issues.length, duplicates: result.duplicates })
       if (result.valid.length === 0 && result.issues.length > 0) setImportError(result.issues[0].message)
