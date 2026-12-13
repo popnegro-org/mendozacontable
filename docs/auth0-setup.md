@@ -27,15 +27,19 @@ Se almacenan cifradas en Vercel. Los valores `VITE_*` se incorporan al bundle de
 
 Cada cambio de variables requiere un nuevo deployment Preview para incorporarse al bundle. El deployment validado más reciente debe consultarse en Vercel; no usar URLs efímeras antiguas.
 
-## 3. Variables del servidor API
+## 3. API Express en Vercel
 
-En el entorno donde se ejecute Express (Render u otro host Node), configurar:
+La API Express se publica como función serverless mediante `api/[...path].ts`; las rutas `/api/health`, `/api/ready` y `/api/auth/me` se ejecutan en el mismo proyecto Vercel que la SPA.
+
+En Vercel → Project → Settings → Environment Variables, configurar para **Preview** y restringir a la rama `pmv-validation-candidate`:
 
 - `AUTH0_ISSUER_BASE_URL`: `https://<AUTH0_DOMAIN>/` (con protocolo y barra final).
 - `AUTH0_AUDIENCE`: el mismo Identifier de la API.
-- `WEB_ORIGIN`: origen del frontend autorizado.
+- `WEB_ORIGIN`: origen del alias estable del frontend, sin barra final.
 
-Estas variables pertenecen al host de la API, no necesariamente al proyecto frontend de Vercel. El middleware `requireAuth` valida firma RS256, issuer y audience. `GET /api/auth/me` permite comprobar la identidad autenticada. Sin configuración responde 503; sin bearer token válido rechaza la petición.
+Estas variables son exclusivas del servidor y no deben llevar prefijo `VITE_`. El middleware `requireAuth` valida firma RS256, issuer y audience. `GET /api/auth/me` permite comprobar la identidad autenticada. Sin configuración responde 503; sin bearer token válido rechaza la petición. La API no expone datos fiscales ni acceso a PostgreSQL hasta implementar autorización multiempresa.
+
+Para Production, configurar estas variables únicamente después de aprobar el paso a producción.
 
 ## 4. Verificación requerida
 
