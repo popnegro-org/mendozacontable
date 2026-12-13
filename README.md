@@ -72,3 +72,26 @@ Se incorporó `src/fiscalEngine.ts`, un módulo puro que agrega conceptos fiscal
 ## Seguridad
 
 No solicitar ni almacenar claves fiscales personales. El importador actual procesa archivos localmente en el navegador y no los transmite ni persiste. Los certificados y secretos de integración, cuando corresponda, deberán residir en un gestor de secretos y ser utilizados únicamente por procesos backend autorizados.
+
+## Esquema PostgreSQL (base de persistencia)
+
+Se incorpora `db/migrations/0001_initial.sql` como primera versión del esquema:
+
+- Organizaciones (`tenants`) y membresías por identidad externa.
+- Clientes y períodos fiscales.
+- Registro de archivos importados con hash SHA-256 para idempotencia.
+- Comprobantes normalizados y estado de revisión profesional.
+- Eventos de auditoría.
+- Claves foráneas compuestas para impedir referencias entre organizaciones.
+- Row-Level Security (RLS) en tablas operativas y lectura de organización limitada a membresías verificadas.
+
+### Condiciones obligatorias antes de habilitar datos reales
+
+1. Aplicar la migración con un rol de administración, nunca con el usuario runtime de la API.
+2. Crear un rol runtime que no sea propietario de las tablas y no tenga `BYPASSRLS`.
+3. Validar el JWT en backend; establecer `app.auth_subject` con el subject verificado y resolver la membresía.
+4. Dentro de cada transacción, establecer `app.tenant_id` con `SET LOCAL` o `set_config(..., true)`; no aceptar ese identificador directamente desde el cliente.
+5. Conceder únicamente los permisos SQL necesarios al rol runtime y probar aislamiento entre dos organizaciones.
+6. Configurar backups, retención y cifrado antes de cargar información fiscal.
+
+La migración define el esquema y las políticas, pero **no se ejecutó contra una base Neon**. La API aún no implementa autenticación, selección de organización ni endpoints de persistencia; por lo tanto, esta base no habilita todavía el procesamiento de datos reales. La creación inicial de organizaciones y membresías debe realizarse mediante un flujo administrativo controlado.
