@@ -54,6 +54,10 @@ npm run build
 - Diseño responsive para escritorio y móvil, con soporte de movimiento reducido.
 - Pruebas iniciales de integridad de datos de demostración.
 
+## Seguridad del importador XLSX
+
+El parser utiliza la distribución oficial de SheetJS `0.20.3` desde el CDN del mantenedor porque el paquete `xlsx` publicado en npm quedó desactualizado en `0.18.5`. Las opciones de lectura deshabilitan fórmulas, HTML, estilos, macros y archivos embebidos que el flujo no necesita. No se deben habilitar importaciones de archivos no confiables con la versión antigua del registro npm.
+
 ## Motor preliminar de IVA
 
 Se incorporó `src/fiscalEngine.ts`, un módulo puro que agrega conceptos fiscales previamente clasificados como débito o crédito computable. Conserva por separado los saldos técnicos y de libre disponibilidad anteriores, redondea a centavos, detecta identificadores duplicados y marca conceptos no computables para revisión.
