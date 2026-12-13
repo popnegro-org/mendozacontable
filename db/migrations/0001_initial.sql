@@ -109,6 +109,7 @@ CREATE INDEX IF NOT EXISTS imports_period_created_idx ON imports(tenant_id, tax_
 CREATE INDEX IF NOT EXISTS invoices_period_date_idx ON invoices(tenant_id, tax_period_id, issued_on);
 CREATE INDEX IF NOT EXISTS audit_events_tenant_created_idx ON audit_events(tenant_id, created_at DESC);
 
+ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE memberships ENABLE ROW LEVEL SECURITY;
 ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tax_periods ENABLE ROW LEVEL SECURITY;
@@ -116,12 +117,21 @@ ALTER TABLE imports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_events ENABLE ROW LEVEL SECURITY;
 
+ALTER TABLE tenants FORCE ROW LEVEL SECURITY;
 ALTER TABLE memberships FORCE ROW LEVEL SECURITY;
 ALTER TABLE clients FORCE ROW LEVEL SECURITY;
 ALTER TABLE tax_periods FORCE ROW LEVEL SECURITY;
 ALTER TABLE imports FORCE ROW LEVEL SECURITY;
 ALTER TABLE invoices FORCE ROW LEVEL SECURITY;
 ALTER TABLE audit_events FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenants_member_read ON tenants
+  FOR SELECT
+  USING (EXISTS (
+    SELECT 1 FROM memberships m
+    WHERE m.tenant_id = tenants.id
+      AND m.auth_subject = nullif(current_setting('app.auth_subject', true), '')
+  ));
 
 -- The API sets app.auth_subject from a verified identity token, reads memberships,
 -- then sets app.tenant_id inside the same transaction after tenant selection.
