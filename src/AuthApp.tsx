@@ -1,5 +1,6 @@
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react'
 import App from './App'
+import { AuthApiStatus } from './AuthApiStatus'
 import { auth0Config, isAuth0Configured } from './auth-config'
 
 function AuthGate() {
@@ -19,7 +20,12 @@ function AuthGate() {
     )
   }
 
-  return <App authEnabled />
+  return (
+    <>
+      <App authEnabled />
+      <AuthApiStatus />
+    </>
+  )
 }
 
 export default function AuthApp() {
