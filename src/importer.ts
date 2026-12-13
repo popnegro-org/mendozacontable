@@ -23,6 +23,9 @@ export interface InvoiceImportResult {
   duplicates: number
 }
 
+const MAX_IMPORT_ROWS = 50_000
+const MAX_IMPORT_COLUMNS = 100
+
 const aliases: Record<keyof Omit<NormalizedInvoice, 'rowNumber'>, string[]> = {
   cuit: ['cuit', 'cuit emisor', 'cuit receptor'],
   type: ['tipo', 'tipo comprobante', 'tipo de comprobante', 'comprobante'],
@@ -97,6 +100,15 @@ export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
   })
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
   if (!sheet) return { valid: [], issues: [{ rowNumber: 0, message: 'El archivo no contiene hojas con datos.' }], duplicates: 0 }
+
+  const range = sheet['!ref'] ? XLSX.utils.decode_range(sheet['!ref']) : null
+  if (!range) return { valid: [], issues: [{ rowNumber: 1, message: 'La primera hoja no contiene celdas.' }], duplicates: 0 }
+  if (range.e.r - range.s.r + 1 > MAX_IMPORT_ROWS + 1) {
+    return { valid: [], issues: [{ rowNumber: 1, message: `El archivo supera el límite de ${MAX_IMPORT_ROWS.toLocaleString('es-AR')} comprobantes por importación.` }], duplicates: 0 }
+  }
+  if (range.e.c - range.s.c + 1 > MAX_IMPORT_COLUMNS) {
+    return { valid: [], issues: [{ rowNumber: 1, message: `El archivo supera el límite de ${MAX_IMPORT_COLUMNS} columnas.` }], duplicates: 0 }
+  }
 
   const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false })
   if (rows.length === 0) return { valid: [], issues: [{ rowNumber: 1, message: 'No se encontraron filas de comprobantes.' }], duplicates: 0 }
