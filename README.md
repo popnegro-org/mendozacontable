@@ -37,6 +37,8 @@ La API todavía no expone datos de clientes ni endpoints fiscales. La persistenc
 
 ## Validaciones
 
+El workflow de CI ejecuta lint, typecheck, tests unitarios y build. También inicia PostgreSQL 16 efímero, aplica `db/migrations/0001_initial.sql` y ejecuta `db/tests/rls.sql` para comprobar aislamiento entre organizaciones e integridad cliente/período. Esta prueba no crea ni modifica una base persistente.
+
 ```bash
 npm run lint
 npm run typecheck
@@ -56,7 +58,7 @@ npm run build
 
 ## Seguridad del importador XLSX
 
-El parser utiliza la distribución oficial de SheetJS `0.20.3` desde el CDN del mantenedor porque el paquete `xlsx` publicado en npm quedó desactualizado en `0.18.5`. Las opciones de lectura deshabilitan fórmulas, HTML, estilos, macros y archivos embebidos que el flujo no necesita. No se deben habilitar importaciones de archivos no confiables con la versión antigua del registro npm.
+El parser utiliza la distribución oficial de SheetJS `0.20.3` desde el CDN del mantenedor porque el paquete `xlsx` publicado en npm quedó desactualizado en `0.18.5`. Las opciones de lectura deshabilitan fórmulas, HTML, estilos, macros y archivos embebidos que el flujo no necesita. La interfaz limita los archivos a 10 MB y el parser limita cada hoja a 50.000 comprobantes y 100 columnas. No se deben habilitar importaciones de archivos no confiables con la versión antigua del registro npm.
 
 ## Motor preliminar de IVA
 
