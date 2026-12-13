@@ -86,7 +86,8 @@ Se incorpora `db/migrations/0001_initial.sql` como primera versión del esquema:
 - Registro de archivos importados con hash SHA-256 para idempotencia.
 - Comprobantes normalizados y estado de revisión profesional.
 - Eventos de auditoría.
-- Claves foráneas compuestas para impedir referencias entre organizaciones.
+- Claves foráneas compuestas para impedir referencias entre organizaciones y asociar cada comprobante/importación al período fiscal del mismo cliente.
+- Validación de períodos `AAAAMM` con meses entre 01 y 12.
 - Row-Level Security (RLS) en tablas operativas y lectura de organización limitada a membresías verificadas.
 
 ### Condiciones obligatorias antes de habilitar datos reales
