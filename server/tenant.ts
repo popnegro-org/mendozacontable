@@ -14,6 +14,13 @@ export class TenantAccessError extends Error {
   }
 }
 
+export class TenantPermissionError extends Error {
+  constructor() {
+    super('tenant_permission_denied')
+    this.name = 'TenantPermissionError'
+  }
+}
+
 function createDatabase(databaseUrl: string) {
   return postgres(databaseUrl, { max: 1, connect_timeout: 5, idle_timeout: 5 })
 }
