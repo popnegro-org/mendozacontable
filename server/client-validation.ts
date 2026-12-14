@@ -8,7 +8,7 @@ export type ClientValidationResult =
   | { valid: true; value: ClientInput }
   | { valid: false; error: 'invalid_legal_name' | 'invalid_tax_id' | 'invalid_email' }
 
-function hasValidCuitCheckDigit(value: string): boolean {
+export function isValidCuit(value: string): boolean {
   if (!/^\d{11}$/.test(value)) return false
   const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
   const sum = weights.reduce((total, weight, index) => total + Number(value[index]) * weight, 0)
@@ -27,7 +27,7 @@ export function validateClientInput(input: unknown): ClientValidationResult {
   if (!legalName || legalName.length > 200) return { valid: false, error: 'invalid_legal_name' }
 
   const taxId = typeof record.taxId === 'string' ? record.taxId.replace(/\D/g, '') : ''
-  if (!hasValidCuitCheckDigit(taxId)) return { valid: false, error: 'invalid_tax_id' }
+  if (!isValidCuit(taxId)) return { valid: false, error: 'invalid_tax_id' }
 
   const rawEmail = record.email
   const email = rawEmail === undefined || rawEmail === null || rawEmail === '' ? null : typeof rawEmail === 'string' ? rawEmail.trim() : ''
