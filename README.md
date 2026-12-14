@@ -42,6 +42,20 @@ Ambos endpoints requieren bearer token válido. El backend deriva la identidad d
 
 La creación de clientes está habilitada sólo para miembros `owner`, `accountant` y `operator`. La API no expone edición ni eliminación. Todavía no existe importación persistente ni generación de informes fiscales.
 
+### Alta inicial controlada del estudio
+
+La primera organización y su membresía `owner` se crean mediante un comando administrativo fuera de la API:
+
+```bash
+PROVISIONING_DATABASE_URL='(connection string administrativo)' \
+TENANT_LEGAL_NAME='Razón social del estudio' \
+TENANT_AUTH_SUBJECT='(sub devuelto por GET /api/auth/me)' \
+TENANT_TAX_ID='(CUIT opcional)' \
+npm run provision:tenant
+```
+
+El comando exige un rol administrativo con `BYPASSRLS`, verifica el CUIT cuando se informa, registra `tenant.provisioned` y es idempotente para la misma identidad/organización. **No usar `app_runtime` ni configurar `PROVISIONING_DATABASE_URL` en Vercel.** Ejecutarlo sólo en una sesión administrativa controlada después de confirmar la identidad y los datos legales del estudio. Nunca compartir la connection string.
+
 ## Validaciones
 
 El workflow de CI ejecuta lint, typecheck, tests unitarios y build. También inicia PostgreSQL 16 efímero, aplica `db/migrations/0001_initial.sql` y ejecuta `db/tests/rls.sql` para comprobar aislamiento entre organizaciones e integridad cliente/período. Esta prueba no crea ni modifica una base persistente.
