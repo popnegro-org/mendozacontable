@@ -41,9 +41,13 @@ describe('API health endpoints', () => {
 
     const tenants = await request(app).get('/api/tenants')
     const clients = await request(app).get('/api/clients?tenantId=00000000-0000-4000-8000-000000000001')
+    const createClient = await request(app)
+      .post('/api/clients?tenantId=00000000-0000-4000-8000-000000000001')
+      .send({ legalName: 'Cliente de prueba', taxId: '30-12345678-1' })
 
     expect(tenants.status).toBe(401)
     expect(clients.status).toBe(401)
+    expect(createClient.status).toBe(401)
   })
 
   it('returns JSON for unknown routes', async () => {
