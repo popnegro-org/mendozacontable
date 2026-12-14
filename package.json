@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dev:api": "tsx watch server/index.ts",
-    "start:api": "tsx server/index.ts"
+    "start:api": "tsx server/index.ts",
+    "provision:tenant": "tsx server/provision-tenant.ts"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
