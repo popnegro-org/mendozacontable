@@ -4,7 +4,8 @@ import helmet from 'helmet'
 import postgres from 'postgres'
 import { auth } from 'express-oauth2-jwt-bearer'
 import type { Request, RequestHandler } from 'express'
-import { listTenantMemberships, TenantAccessError, withTenantContext } from './tenant.js'
+import { listTenantMemberships, TenantAccessError, TenantPermissionError, withTenantContext } from './tenant.js'
+import { validateClientInput } from './client-validation.js'
 
 export const app = express()
 
@@ -91,6 +92,62 @@ app.get('/api/clients', requireAuth, async (request, response) => {
       return
     }
     response.status(503).json({ error: 'client_lookup_unavailable' })
+  }
+})
+
+app.post('/api/clients', requireAuth, async (request, response) => {
+  const subject = (request as Request & { auth?: { payload?: { sub?: string } } }).auth?.payload?.sub
+  const databaseUrl = process.env.DATABASE_URL
+  const tenantId = typeof request.query.tenantId === 'string' ? request.query.tenantId : ''
+
+  if (!subject) {
+    response.status(401).json({ error: 'invalid_identity' })
+    return
+  }
+  if (!databaseUrl) {
+    response.status(503).json({ error: 'database_not_configured' })
+    return
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantId)) {
+    response.status(400).json({ error: 'invalid_tenant_id' })
+    return
+  }
+
+  const validation = validateClientInput(request.body)
+  if (!validation.valid) {
+    response.status(400).json({ error: validation.error })
+    return
+  }
+
+  try {
+    const client = await withTenantContext(databaseUrl, subject, tenantId, async (tx, role) => {
+      if (role === 'viewer') throw new TenantPermissionError()
+      const [created] = await tx`
+        insert into clients (tenant_id, legal_name, tax_id, email)
+        values (${tenantId}::uuid, ${validation.value.legalName}, ${validation.value.taxId}, ${validation.value.email})
+        returning id, legal_name, tax_id, email, active, created_at
+      `
+      await tx`
+        insert into audit_events (tenant_id, actor_subject, action, resource_type, resource_id)
+        values (${tenantId}::uuid, ${subject}, 'client.created', 'client', ${created.id})
+      `
+      return created
+    })
+    response.status(201).json({ client })
+  } catch (error) {
+    if (error instanceof TenantAccessError) {
+      response.status(404).json({ error: 'tenant_not_found' })
+      return
+    }
+    if (error instanceof TenantPermissionError) {
+      response.status(403).json({ error: 'insufficient_tenant_role' })
+      return
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23505') {
+      response.status(409).json({ error: 'client_already_exists' })
+      return
+    }
+    response.status(503).json({ error: 'client_create_unavailable' })
   }
 })
 
