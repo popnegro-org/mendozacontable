@@ -36,10 +36,11 @@ npm run dev:api
 La API expone además:
 - `GET /api/tenants`: organizaciones asociadas al subject del access token Auth0.
 - `GET /api/clients?tenantId=<uuid>`: clientes del tenant, después de verificar la membresía dentro de una transacción.
+- `POST /api/clients?tenantId=<uuid>`: crea un cliente con CUIT validado y registra el evento de auditoría en la misma transacción; los miembros `viewer` sólo pueden consultar.
 
 Ambos endpoints requieren bearer token válido. El backend deriva la identidad del JWT verificado; el `tenantId` solicitado nunca se considera autorización y se comprueba contra `memberships`. El contexto `app.auth_subject` y `app.tenant_id` se establece con alcance transaccional para que RLS limite la consulta. No se deben conectar previews a la base de producción.
 
-Estos endpoints son de lectura. Todavía no existe alta/edición de clientes, importación persistente ni generación de informes fiscales.
+La creación de clientes está habilitada sólo para miembros `owner`, `accountant` y `operator`. La API no expone edición ni eliminación. Todavía no existe importación persistente ni generación de informes fiscales.
 
 ## Validaciones
 
