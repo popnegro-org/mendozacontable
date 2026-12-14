@@ -25,6 +25,76 @@ export interface InvoiceImportResult {
 
 const MAX_IMPORT_ROWS = 50_000
 const MAX_IMPORT_COLUMNS = 100
+const MAX_WORKBOOK_ENTRIES = 256
+const MAX_EXPANDED_WORKBOOK_BYTES = 50 * 1024 * 1024
+const MAX_WORKBOOK_ENTRY_BYTES = 25 * 1024 * 1024
+
+/**
+ * Checks ZIP central-directory sizes before SheetJS expands XLSX entries.
+ * CSV input is not a ZIP archive and continues through the normal parser.
+ */
+export function validateWorkbookArchive(buffer: ArrayBuffer): string | null {
+  const view = new DataView(buffer)
+  if (view.byteLength < 4 || view.getUint32(0, true) !== 0x04034b50) return null
+
+  const minimumEndRecord = Math.max(0, view.byteLength - 22 - 0xffff)
+  let endRecord = -1
+  for (let offset = view.byteLength - 22; offset >= minimumEndRecord; offset -= 1) {
+    if (view.getUint32(offset, true) === 0x06054b50) {
+      endRecord = offset
+      break
+    }
+  }
+  if (endRecord < 0) return 'El archivo XLSX no contiene un directorio ZIP válido.'
+
+  const entryCount = view.getUint16(endRecord + 10, true)
+  const directorySize = view.getUint32(endRecord + 12, true)
+  const directoryOffset = view.getUint32(endRecord + 16, true)
+  if (entryCount === 0xffff || directorySize === 0xffffffff || directoryOffset === 0xffffffff) {
+    return 'El archivo XLSX utiliza una estructura ZIP64 no admitida.'
+  }
+  if (entryCount > MAX_WORKBOOK_ENTRIES || directoryOffset + directorySize > endRecord) {
+    return 'El archivo XLSX contiene demasiados elementos o un directorio inválido.'
+  }
+
+  let cursor = directoryOffset
+  let expandedBytes = 0
+  for (let index = 0; index < entryCount; index += 1) {
+    if (cursor + 46 > directoryOffset + directorySize || view.getUint32(cursor, true) !== 0x02014b50) {
+      return 'El directorio interno del archivo XLSX está dañado.'
+    }
+
+    const flags = view.getUint16(cursor + 8, true)
+    const compressedBytes = view.getUint32(cursor + 20, true)
+    const uncompressedBytes = view.getUint32(cursor + 24, true)
+    const nameBytes = view.getUint16(cursor + 28, true)
+    const extraBytes = view.getUint16(cursor + 30, true)
+    const commentBytes = view.getUint16(cursor + 32, true)
+    const nextEntry = cursor + 46 + nameBytes + extraBytes + commentBytes
+
+    if (nextEntry > directoryOffset + directorySize || (flags & 0x1) !== 0) {
+      return 'El archivo XLSX está dañado o contiene entradas cifradas.'
+    }
+    if (uncompressedBytes === 0xffffffff || compressedBytes === 0xffffffff) {
+      return 'El archivo XLSX utiliza tamaños ZIP64 no admitidos.'
+    }
+    if (uncompressedBytes > MAX_WORKBOOK_ENTRY_BYTES) {
+      return 'Una sección del XLSX supera el límite de tamaño expandido permitido.'
+    }
+    if (uncompressedBytes > 0 && compressedBytes === 0) {
+      return 'El archivo XLSX contiene una entrada comprimida inválida.'
+    }
+
+    expandedBytes += uncompressedBytes
+    if (expandedBytes > MAX_EXPANDED_WORKBOOK_BYTES) {
+      return 'El contenido expandido del XLSX supera el límite de 50 MB.'
+    }
+    cursor = nextEntry
+  }
+
+  if (cursor !== directoryOffset + directorySize) return 'El directorio interno del archivo XLSX está incompleto.'
+  return null
+}
 
 const aliases: Record<keyof Omit<NormalizedInvoice, 'rowNumber'>, string[]> = {
   cuit: ['cuit', 'cuit emisor', 'cuit receptor'],
@@ -87,6 +157,9 @@ function parseDate(value: unknown): string | null {
 }
 
 export function parseInvoiceWorkbook(buffer: ArrayBuffer): InvoiceImportResult {
+  const archiveIssue = validateWorkbookArchive(buffer)
+  if (archiveIssue) return { valid: [], issues: [{ rowNumber: 1, message: archiveIssue }], duplicates: 0 }
+
   // The official SheetJS build includes security fixes absent from the stale npm registry package.
   // This importer only needs cell values; formulas, HTML and style metadata are deliberately disabled.
   const workbook = XLSX.read(buffer, {
