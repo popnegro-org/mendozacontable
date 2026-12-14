@@ -33,7 +33,13 @@ npm run dev:api
 - `WEB_ORIGIN`: lista de orígenes web permitidos separados por coma.
 - `PORT`: puerto HTTP (por defecto 3001).
 
-La API todavía no expone datos de clientes ni endpoints fiscales. La persistencia y autenticación se implementarán antes de habilitar operaciones con datos reales.
+La API expone además:
+- `GET /api/tenants`: organizaciones asociadas al subject del access token Auth0.
+- `GET /api/clients?tenantId=<uuid>`: clientes del tenant, después de verificar la membresía dentro de una transacción.
+
+Ambos endpoints requieren bearer token válido. El backend deriva la identidad del JWT verificado; el `tenantId` solicitado nunca se considera autorización y se comprueba contra `memberships`. El contexto `app.auth_subject` y `app.tenant_id` se establece con alcance transaccional para que RLS limite la consulta. No se deben conectar previews a la base de producción.
+
+Estos endpoints son de lectura. Todavía no existe alta/edición de clientes, importación persistente ni generación de informes fiscales.
 
 ## Validaciones
 
