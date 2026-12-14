@@ -58,7 +58,7 @@ export async function withTenantContext<T>(
       // SET LOCAL semantics are provided by set_config(..., true) inside this transaction.
       await tx`select set_config('app.tenant_id', ${tenantId}, true)`
       return operation(tx, membership.role)
-    })
+    }) as unknown as T
   } finally {
     await sql.end({ timeout: 1 })
   }
