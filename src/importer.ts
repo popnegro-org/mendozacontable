@@ -47,7 +47,15 @@ export function validateWorkbookArchive(buffer: ArrayBuffer): string | null {
   }
   if (endRecord < 0) return 'El archivo XLSX no contiene un directorio ZIP válido.'
 
+  const commentBytes = view.getUint16(endRecord + 20, true)
+  const diskNumber = view.getUint16(endRecord + 4, true)
+  const directoryDisk = view.getUint16(endRecord + 6, true)
+  const entriesOnDisk = view.getUint16(endRecord + 8, true)
   const entryCount = view.getUint16(endRecord + 10, true)
+  if (endRecord + 22 + commentBytes !== view.byteLength || diskNumber !== 0 || directoryDisk !== 0 || entriesOnDisk !== entryCount) {
+    return 'El archivo XLSX utiliza una estructura ZIP no admitida o incompleta.'
+  }
+
   const directorySize = view.getUint32(endRecord + 12, true)
   const directoryOffset = view.getUint32(endRecord + 16, true)
   if (entryCount === 0xffff || directorySize === 0xffffffff || directoryOffset === 0xffffffff) {
