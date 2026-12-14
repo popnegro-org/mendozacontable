@@ -13,7 +13,7 @@ En Auth0 Dashboard → Applications → Applications → SPA → Settings, regis
 - Allowed Web Origins: `https://mendozacontable-git-feat-tenant-api-f-a8751b-popnegros-projects.vercel.app`
 - Allowed Origins (CORS): agregar el mismo origen sólo si la configuración del tenant lo requiere.
 
-El alias de rama es estable entre deployments; no registrar URLs efímeras `*.vercel.app` de cada build. Para Production, mantener el origen estable `https://mendozacontable.vercel.app` en sus listas correspondientes. No habilitar Production adicionalmente hasta completar la validación de Preview.
+Las tres URLs se registran sin barra final porque el SDK utiliza `window.location.origin` como `redirect_uri` y como `returnTo` al cerrar sesión. Auth0 compara estos valores de forma exacta. El alias de rama es estable entre deployments; no registrar URLs efímeras `*.vercel.app` de cada build. Para Production, mantener el origen estable `https://mendozacontable.vercel.app` en sus listas correspondientes. No habilitar Production adicionalmente hasta completar la validación de Preview.
 
 ## 2. Variables Vercel
 
