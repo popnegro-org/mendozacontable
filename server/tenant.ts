@@ -1,4 +1,4 @@
-import postgres from 'postgres'
+import postgres, { type TransactionSql } from 'postgres'
 
 export interface TenantMembership {
   tenant_id: string
@@ -40,7 +40,7 @@ export async function withTenantContext<T>(
   databaseUrl: string,
   subject: string,
   tenantId: string,
-  operation: (tx: postgres.TransactionSql, role: TenantMembership['role']) => Promise<T>,
+  operation: (tx: TransactionSql, role: TenantMembership['role']) => Promise<T>,
 ): Promise<T> {
   const sql = createDatabase(databaseUrl)
   try {
