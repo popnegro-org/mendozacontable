@@ -35,6 +35,17 @@ describe('API health endpoints', () => {
     expect(response.status).toBe(401)
   })
 
+  it('protects tenant and client data endpoints with Auth0 bearer authentication', async () => {
+    vi.stubEnv('AUTH0_ISSUER_BASE_URL', 'https://example.auth0.com/')
+    vi.stubEnv('AUTH0_AUDIENCE', 'https://api.example.com')
+
+    const tenants = await request(app).get('/api/tenants')
+    const clients = await request(app).get('/api/clients?tenantId=00000000-0000-4000-8000-000000000001')
+
+    expect(tenants.status).toBe(401)
+    expect(clients.status).toBe(401)
+  })
+
   it('returns JSON for unknown routes', async () => {
     const response = await request(app).get('/api/unknown')
     expect(response.status).toBe(404)
