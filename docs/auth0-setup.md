@@ -8,8 +8,8 @@ La aplicación web debe ser de tipo **Single Page Application**. La API debe ten
 
 En Auth0 Dashboard → Applications → Applications → SPA → Settings, registrar el alias estable de la rama candidata:
 
-- Allowed Callback URLs: `https://mendozacontable-git-feat-tenant-api-f-a8751b-popnegros-projects.vercel.app/`
-- Allowed Logout URLs: `https://mendozacontable-git-feat-tenant-api-f-a8751b-popnegros-projects.vercel.app/`
+- Allowed Callback URLs: `https://mendozacontable-git-feat-tenant-api-f-a8751b-popnegros-projects.vercel.app`
+- Allowed Logout URLs: `https://mendozacontable-git-feat-tenant-api-f-a8751b-popnegros-projects.vercel.app`
 - Allowed Web Origins: `https://mendozacontable-git-feat-tenant-api-f-a8751b-popnegros-projects.vercel.app`
 - Allowed Origins (CORS): agregar el mismo origen sólo si la configuración del tenant lo requiere.
 
