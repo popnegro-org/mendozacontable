@@ -22,7 +22,7 @@ function AuthGate() {
 
   return (
     <>
-      <App authEnabled getAccessToken={() => getAccessTokenSilently({ authorizationParams: { audience: auth0Config.audience } })} />
+      <App authEnabled getAccessToken={async () => { const token = await getAccessTokenSilently({ authorizationParams: { audience: auth0Config.audience } }); if (!token) throw new Error('auth_token_unavailable'); return token }} />
       <AuthApiStatus />
     </>
   )
