@@ -33,7 +33,28 @@ npm run dev:api
 - `WEB_ORIGIN`: lista de orígenes web permitidos separados por coma.
 - `PORT`: puerto HTTP (por defecto 3001).
 
-La API todavía no expone datos de clientes ni endpoints fiscales. La persistencia y autenticación se implementarán antes de habilitar operaciones con datos reales.
+La API expone además:
+- `GET /api/tenants`: organizaciones asociadas al subject del access token Auth0.
+- `GET /api/clients?tenantId=<uuid>`: clientes del tenant, después de verificar la membresía dentro de una transacción.
+- `POST /api/clients?tenantId=<uuid>`: crea un cliente con CUIT validado y registra el evento de auditoría en la misma transacción; los miembros `viewer` sólo pueden consultar.
+
+Ambos endpoints requieren bearer token válido. El backend deriva la identidad del JWT verificado; el `tenantId` solicitado nunca se considera autorización y se comprueba contra `memberships`. El contexto `app.auth_subject` y `app.tenant_id` se establece con alcance transaccional para que RLS limite la consulta. No se deben conectar previews a la base de producción.
+
+La creación de clientes está habilitada sólo para miembros `owner`, `accountant` y `operator`. La API no expone edición ni eliminación. Todavía no existe importación persistente ni generación de informes fiscales.
+
+### Alta inicial controlada del estudio
+
+La primera organización y su membresía `owner` se crean mediante un comando administrativo fuera de la API:
+
+```bash
+PROVISIONING_DATABASE_URL='(connection string administrativo)' \
+TENANT_LEGAL_NAME='Razón social del estudio' \
+TENANT_AUTH_SUBJECT='(sub devuelto por GET /api/auth/me)' \
+TENANT_TAX_ID='(CUIT opcional)' \
+npm run provision:tenant
+```
+
+El comando exige un rol administrativo con `BYPASSRLS`, verifica el CUIT cuando se informa, registra `tenant.provisioned` y es idempotente para la misma identidad/organización. **No usar `app_runtime` ni configurar `PROVISIONING_DATABASE_URL` en Vercel.** Ejecutarlo sólo en una sesión administrativa controlada después de confirmar la identidad y los datos legales del estudio. Nunca compartir la connection string.
 
 ## Validaciones
 

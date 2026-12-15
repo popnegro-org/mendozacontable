@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
-import { parseInvoiceWorkbook } from './importer'
+import { parseInvoiceWorkbook, validateWorkbookArchive } from './importer'
 
 function makeWorkbook(rows: Record<string, unknown>[], range?: string): ArrayBuffer {
   const workbook = XLSX.utils.book_new()
@@ -20,6 +20,38 @@ const validRow = {
   IVA: '259,25',
   Total: '1.493,75',
 }
+
+describe('validateWorkbookArchive', () => {
+  it('rejects XLSX archives whose declared expanded entry exceeds the cap before parsing', () => {
+    const fileName = new TextEncoder().encode('a.xml')
+    const localHeaderSize = 30
+    const centralHeaderSize = 46
+    const centralSize = centralHeaderSize + fileName.length
+    const endRecordOffset = localHeaderSize + centralSize
+    const buffer = new ArrayBuffer(endRecordOffset + 22)
+    const view = new DataView(buffer)
+
+    view.setUint32(0, 0x04034b50, true)
+    view.setUint32(localHeaderSize, 0x02014b50, true)
+    view.setUint32(localHeaderSize + 20, 1, true)
+    view.setUint32(localHeaderSize + 24, 25 * 1024 * 1024 + 1, true)
+    view.setUint16(localHeaderSize + 28, fileName.length, true)
+    new Uint8Array(buffer, localHeaderSize + centralHeaderSize, fileName.length).set(fileName)
+
+    view.setUint32(endRecordOffset, 0x06054b50, true)
+    view.setUint16(endRecordOffset + 8, 1, true)
+    view.setUint16(endRecordOffset + 10, 1, true)
+    view.setUint32(endRecordOffset + 12, centralSize, true)
+    view.setUint32(endRecordOffset + 16, localHeaderSize, true)
+
+    expect(validateWorkbookArchive(buffer)).toContain('tamaño expandido')
+  })
+
+  it('allows non-ZIP input to continue through CSV parsing', () => {
+    const csv = new TextEncoder().encode('CUIT,Fecha')
+    expect(validateWorkbookArchive(csv.buffer)).toBeNull()
+  })
+})
 
 describe('parseInvoiceWorkbook', () => {
   it('normalizes valid spreadsheet rows and Argentine decimal notation', () => {

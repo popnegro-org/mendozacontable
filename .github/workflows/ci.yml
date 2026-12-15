@@ -55,5 +55,21 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Apply initial schema
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0001_initial.sql
+      - name: Setup Node for provisioning integration test
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application dependencies
+        run: npm install --no-audit --no-fund
+      - name: Provision synthetic tenant and verify idempotency
+        env:
+          PROVISIONING_DATABASE_URL: ${{ env.DATABASE_URL }}
+          TENANT_LEGAL_NAME: QA Martínez Contable
+          TENANT_AUTH_SUBJECT: qa|auth0|tenant-owner
+          TENANT_TAX_ID: 30-12345678-1
+        run: |
+          npm run provision:tenant
+          npm run provision:tenant
+          test "$(psql "$DATABASE_URL" -Atc "SELECT count(*) FROM memberships WHERE auth_subject = 'qa|auth0|tenant-owner'")" = "1"
       - name: Verify tenant isolation and relational integrity
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/tests/rls.sql
