@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Activity, ArrowDownToLine, ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, FileBarChart2, FileCheck2, FileClock, FileSpreadsheet, LayoutDashboard, Menu, Plus, Search, Settings2, ShieldCheck, Users, WalletCards, X } from 'lucide-react'
 import { createClient, listClients, listTenants, type ApiClient, type Tenant } from './api'
 import { AuthControls } from './AuthControls'
@@ -70,7 +71,7 @@ function App({ authEnabled, getAccessToken }: { authEnabled: boolean; getAccessT
     return matchesQuery && matchesStatus
   }), [clients, query, status])
 
-  const submitClient = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitClient = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!getAccessToken || !selectedTenant) return
     setSavingClient(true); setClientError('')

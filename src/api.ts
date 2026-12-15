@@ -3,7 +3,11 @@ export interface ApiClient { id: string; legal_name: string; tax_id: string; ema
 export interface ClientInput { legalName: string; taxId: string; email?: string }
 
 async function request<T>(accessToken: string, path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, { ...init, headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers, Authorization: 'Bearer ' + accessToken }, cache: 'no-store' })
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+  if (init.body) headers.set('Content-Type', 'application/json')
+  headers.set('Authorization', 'Bearer ' + accessToken)
+  const response = await fetch(path, { ...init, headers, cache: 'no-store' })
   if (!response.ok) { const payload = await response.json().catch(() => ({})) as { error?: string }; throw new Error(payload.error ?? 'api_' + response.status) }
   return response.json() as Promise<T>
 }
