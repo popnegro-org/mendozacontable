@@ -5,7 +5,8 @@ describe('tenant-scoped API client', () => {
   it('loads memberships with the Auth0 bearer token', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ tenants: [{ tenant_id: 'tenant-1', legal_name: 'Estudio QA', tax_id: null, role: 'owner' }] }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
     await expect(listTenants('access-token')).resolves.toMatchObject([{ tenant_id: 'tenant-1', role: 'owner' }])
-    expect(fetchMock).toHaveBeenCalledWith('/api/tenants', expect.objectContaining({ cache: 'no-store', headers: expect.objectContaining({ Authorization: 'Bearer access-token' }) }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/tenants', expect.objectContaining({ cache: 'no-store' }))
+    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get('Authorization')).toBe('Bearer access-token')
   })
   it('encodes tenant identifiers when listing clients', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ clients: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
