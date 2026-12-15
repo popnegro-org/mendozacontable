@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Lint
         run: npm run lint
       - name: Typecheck
@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: 22
       - name: Install application dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Provision synthetic tenant and verify idempotency
         env:
           PROVISIONING_DATABASE_URL: ${{ env.DATABASE_URL }}

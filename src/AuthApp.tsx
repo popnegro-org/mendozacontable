@@ -4,7 +4,7 @@ import { AuthApiStatus } from './AuthApiStatus'
 import { auth0Config, isAuth0Configured } from './auth-config'
 
 function AuthGate() {
-  const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0()
+  const { isAuthenticated, isLoading, loginWithRedirect, getAccessTokenSilently } = useAuth0()
 
   if (isLoading) return <main className="auth-gate"><p>Verificando acceso…</p></main>
   if (!isAuthenticated) {
@@ -22,7 +22,7 @@ function AuthGate() {
 
   return (
     <>
-      <App authEnabled />
+      <App authEnabled getAccessToken={async () => { const token = await getAccessTokenSilently({ authorizationParams: { audience: auth0Config.audience } }); if (!token) throw new Error('auth_token_unavailable'); return token }} />
       <AuthApiStatus />
     </>
   )
