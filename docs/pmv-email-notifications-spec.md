@@ -1,6 +1,6 @@
 # Especificación funcional — PMV 04: Notificaciones automáticas por email
 
-**Producto:** Mendoza Contable (marca visible pendiente de confirmación).  
+**Producto y marca visible:** Mendoza Contable (confirmado).  
 **Dominio previsto:** `mendozacontable.com.ar`; no conectado.  
 **Estado:** especificación funcional/técnica; no hay proveedor conectado ni envíos habilitados.  
 **Objetivo:** automatizar comunicaciones administrativas mensuales del estudio sin convertir el PMV en una plataforma de marketing.
@@ -90,15 +90,24 @@ Estados del job:
 - `queued`: listo para procesar.
 - `processing`: tomado por un worker.
 - `accepted`: el proveedor aceptó la solicitud; no equivale a entrega ni lectura.
+- `delivered`: sólo cuando el proveedor informa un evento verificable de entrega.
 - `failed`: error transitorio o permanente antes de aceptación.
 - `bounced`: el proveedor notificó rebote.
 - `cancelled`: cancelado antes del procesamiento.
 
-El estado final de un lote se deriva de sus destinatarios; no reemplaza los resultados individuales. Un webhook posterior puede actualizar `accepted` a `bounced` o `delivered` si el proveedor ofrece un evento verificable. Nunca inferir lectura.
+El estado final de un lote se deriva de sus destinatarios; no reemplaza los resultados individuales. Un webhook posterior puede actualizar `accepted` a `delivered` o `bounced` si el proveedor ofrece un evento verificable. `delivered` no equivale a lectura. Nunca inferir lectura.
 
 ## 7. Reglas operativas y de seguridad
 
-- **Modo seguro por defecto:** sin configuración explícita, el sistema opera en sandbox y no entrega mensajes reales.
+### Permisos iniciales
+- `owner`: administra plantillas y reglas, ejecuta pruebas sandbox y puede confirmar un envío real individual o masivo cuando exista habilitación explícita del entorno y aprobación humana del contenido/destinatarios.
+- `accountant`: administra plantillas y reglas, ejecuta sandbox y puede preparar envíos; sólo confirma envíos reales si el `owner` le delegó expresamente esa capacidad.
+- `operator`: consulta historial y puede preparar datos/preview; sólo programa o ejecuta sandbox si recibe permiso explícito. No confirma envíos reales.
+- `viewer`: sólo lectura.
+
+Estos permisos son una propuesta inicial y deben confirmarse antes de implementarse. Ningún permiso de aplicación elimina el Human Gate de comunicaciones reales.
+
+- **Modo seguro por defecto:** sin configuración explícita, el sistema opera en sandbox y no entrega mensajes reales. La primera entrega funcional del PMV debe limitarse a sandbox; no habilitar envío real mediante una simple variable o despliegue.
 - **Separación de entornos:** credenciales de sandbox y producción no se comparten. El proveedor de producción sólo se habilita mediante configuración protegida del entorno.
 - **Human gate de comunicaciones:** todo envío masivo real exige confirmación de una persona autorizada sobre el resumen exacto de destinatarios, asunto y contenido. El despliegue de software no equivale a autorizar emails.
 - **Idempotencia:** cada destinatario/ocurrencia tiene una clave única. Reintentar un job nunca genera una segunda entrega intencional.
@@ -107,7 +116,7 @@ El estado final de un lote se deriva de sus destinatarios; no reemplaza los resu
 - **No enviar duplicados:** una ocurrencia se identifica por tenant, regla, cliente, destinatario y fecha/período lógico.
 - **Exclusiones:** dirección inválida, rebote permanente, baja o exclusión manual impiden nuevas comunicaciones automáticas hasta revisión.
 - **Rate limits:** límite por tenant, destinatario y proveedor; limitar tamaño de lote.
-- **Zona horaria:** guardar timestamps UTC y zona IANA explícita para interpretar reglas recurrentes; no asumir zona del navegador.
+- **Zona horaria:** usar inicialmente `America/Argentina/Mendoza`, guardar timestamps UTC y zona IANA explícita para interpretar reglas recurrentes; no asumir zona del navegador.
 - **Auditoría:** registrar actor, plantilla/versión, destinatarios, fecha, acción y resultado.
 - **Datos mínimos:** no almacenar más datos personales de los necesarios; definir retención de eventos y contenido renderizado.
 - **Webhooks:** validar firma, timestamp y tolerancia anti-replay; procesar eventos idempotentemente.
