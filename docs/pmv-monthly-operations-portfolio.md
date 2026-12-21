@@ -160,6 +160,7 @@ El esquema existente de clientes incluye email, pero no debe asumirse que está 
 | `task_templates` | Definiciones de tareas recurrentes |
 | `client_tasks` | Instancias mensuales asignadas |
 | `notification_templates` | Plantillas versionadas de email |
+| `notification_preferences` | Preferencias y supresión de contacto por cliente |
 | `notification_schedules` | Reglas y programaciones |
 | `notification_jobs` | Trabajos de envío idempotentes |
 | `notification_events` | Resultados del proveedor y eventos verificables de aceptación, entrega o rebote |
