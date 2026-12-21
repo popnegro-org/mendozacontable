@@ -86,7 +86,7 @@ El primer uso será interno en Mendoza Contable. La posibilidad de ofrecerlos lu
 - Una tarea recurrente genera como máximo una instancia por cliente y período.
 - Se pueden filtrar tareas próximas, vencidas y completadas.
 - Los cambios de estado quedan auditados.
-- La zona horaria de operación se configura explícitamente como Argentina (America/Argentina/Mendoza o equivalente validado por el runtime).
+- La zona horaria operativa inicial se configura explícitamente como `America/Argentina/Mendoza`; guardar timestamps en UTC y convertir sólo al presentar/ejecutar reglas locales.
 - Las fechas y reglas fiscales son cargadas o verificadas por el estudio.
 
 ### PMV 04 — Notificaciones automáticas por email
@@ -108,7 +108,7 @@ El primer uso será interno en Mendoza Contable. La posibilidad de ofrecerlos lu
 
 **Variables iniciales:** nombre del cliente, nombre del estudio, período, importe, fecha de vencimiento, concepto y datos de contacto. Las variables financieras sólo se completan con datos cargados y confirmados por el estudio.
 
-**Estados mínimos:** borrador, programado, en cola, enviado/aceptado por proveedor, fallido, rebotado y cancelado. No presentar el estado “enviado” como prueba de lectura o pago.
+**Estados mínimos:** borrador, programado, en cola, procesando, aceptado por proveedor, entregado (sólo ante evento verificable), fallido, rebotado y cancelado. La aceptación no prueba entrega, lectura ni pago.
 
 **Reglas de seguridad y operación**
 - El PMV no debe enviar emails reales durante pruebas; usar modo simulación/sandbox hasta que el estudio autorice explícitamente el primer envío real.
@@ -145,20 +145,24 @@ El primer uso será interno en Mendoza Contable. La posibilidad de ofrecerlos lu
 | `invoices` | Comprobantes para preparación de IVA |
 | `audit_events` | Auditoría de operaciones |
 
-El esquema existente de clientes incluye email, pero no debe asumirse que está validado para notificaciones hasta verificar formato, consentimiento/preferencia de contacto y vigencia.
+El esquema existente de clientes incluye email, pero no debe asumirse que está validado para notificaciones hasta verificar formato, habilitación/preferencia de contacto y vigencia.
+
+**Límite de período en la base actual:** `tax_periods` sólo admite `tax_type = 'IVA'`. Por eso, la primera versión de documentación se vincula a períodos IVA existentes. No se debe ofrecer selección de períodos genéricos (laborales, administrativos u otros impuestos) sin diseñar y probar previamente un modelo de períodos compartido.
 
 ### Entidades nuevas sugeridas
 
 | Entidad | Propósito |
 |---|---|
-| `document_requirements` | Catálogo de documentos requeridos por tipo de trabajo |
-| `client_document_status` | Estado del requerimiento por cliente y período |
+| `document_templates` | Plantillas versionadas de requerimientos documentales |
+| `document_template_items` | Ítems ordenados de cada plantilla |
+| `client_document_checklists` | Checklist por cliente, período y versión de plantilla |
+| `client_document_items` | Snapshot de cada requerimiento y su estado |
 | `task_templates` | Definiciones de tareas recurrentes |
 | `client_tasks` | Instancias mensuales asignadas |
 | `notification_templates` | Plantillas versionadas de email |
 | `notification_schedules` | Reglas y programaciones |
 | `notification_jobs` | Trabajos de envío idempotentes |
-| `notification_events` | Resultados del proveedor y eventos de entrega |
+| `notification_events` | Resultados del proveedor y eventos verificables de aceptación, entrega o rebote |
 
 Todas las tablas con datos del estudio deben incluir `tenant_id`, claves foráneas compuestas donde corresponda, índices adecuados, RLS habilitado y FORCE RLS. Los endpoints deben comprobar membresía y rol antes de establecer el contexto transaccional. Nunca confiar en un `tenantId` enviado por el navegador como autorización.
 
@@ -171,11 +175,12 @@ Todas las tablas con datos del estudio deben incluir `tenant_id`, claves foráne
 | Revisar/importar IVA | Sí | Sí | Según permiso | No |
 | Gestionar documentación y tareas | Sí | Sí | Sí | No |
 | Editar plantillas | Sí | Sí | No | No |
-| Programar notificaciones | Sí | Sí | Según permiso | No |
-| Confirmar envío masivo real | Sí | Configurable | No | No |
+| Crear/editar plantillas y programar notificaciones | Sí | Sí | Según permiso explícito | No |
+| Ejecutar pruebas en sandbox | Sí | Sí | Según permiso | No |
+| Confirmar envío masivo real | Sí | Sólo con delegación explícita | No | No |
 | Consultar auditoría | Sí | Según permiso | No | No |
 
-Los permisos finales deben confirmarse con la operatoria real del estudio antes de implementarse.
+Los permisos finales deben confirmarse con la operatoria real del estudio antes de implementarse. La tabla define el mínimo inicial; ningún rol operator puede autorizar envíos reales masivos.
 
 ## 5. Secuencia de implementación recomendada
 
