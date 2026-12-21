@@ -1,6 +1,6 @@
 # Especificación funcional — PMV 01: Cierre mensual de IVA
 
-**Producto:** Mendoza Contable (marca visible pendiente de confirmación).  
+**Producto y marca visible:** Mendoza Contable (confirmado).  
 **Dominio previsto:** mendozacontable.com.ar; no conectado.  
 **Estado:** especificación funcional/técnica preliminar. El repositorio ya contiene un parser local CSV/XLSX y un motor preliminar puro, pero no se asume persistencia ni determinación fiscal definitiva.
 
