@@ -1,6 +1,6 @@
 # Especificación funcional — PMV 02: Control mensual de documentación
 
-**Producto:** Mendoza Contable (nombre de producto y marca visible pendientes de confirmación).  
+**Producto y marca visible:** Mendoza Contable (confirmado).  
 **Dominio previsto:** `mendozacontable.com.ar`; no conectado.  
 **Estado:** diseño funcional/técnico preliminar. No implica implementación ni activación de la integración pausada.  
 **Dependencias:** cartera de clientes y acceso autenticado con aislamiento por tenant. La PR #3 que propone conectar clientes permanece separada y sin fusionar.
@@ -101,6 +101,8 @@ No precargar una lista fiscal universal: los tipos documentales y su aplicabilid
 ## 5. Contrato de datos propuesto
 
 Las siguientes tablas son propuestas; no ejecutar migración hasta revisar claves, índices, políticas y permisos con el esquema real.
+
+**Límite de la primera versión:** la migración base sólo admite períodos `tax_periods` de IVA. Este PMV vincula inicialmente sus checklists a esos períodos existentes; no debe simular soporte para períodos administrativos u otros impuestos. Ampliar el alcance requiere un modelo de períodos genérico revisado en una migración independiente.
 
 ### `document_templates`
 - `id uuid primary key`
@@ -209,7 +211,7 @@ La generación del checklist y la copia de ítems debe ejecutarse en una transac
 
 - La rama actual de esta documentación parte de `main`; no incorpora los cambios de conexión real de clientes de PR #3.
 - El `src/App.tsx` revisado en la base sigue mostrando `demoClients` y textos de demostración. Por tanto, esta especificación no afirma que exista persistencia funcional de clientes ni de documentación.
-- El README describe el producto como “Martínez Contable” aunque el repositorio y el dominio previsto usan “Mendoza Contable”. La marca visible debe confirmarse antes de modificar textos de interfaz.
+- La marca comercial confirmada es Mendoza Contable. La actualización integral de textos de interfaz queda fuera del alcance de esta especificación documental.
 - Auth0, Preview con variables propias de la rama y login E2E no están validados en esta rama.
 - No se deben conectar datos reales hasta completar la autenticación, autorización, aislamiento y QA de la candidata correspondiente.
 
