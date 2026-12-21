@@ -1,6 +1,6 @@
 # Especificación funcional — PMV 03: Obligaciones y vencimientos
 
-**Producto:** Mendoza Contable (marca visible pendiente de confirmación).  
+**Producto y marca visible:** Mendoza Contable (confirmado).  
 **Dominio previsto:** mendozacontable.com.ar; no conectado.  
 **Estado:** especificación funcional/técnica preliminar; sin implementación ni calendario fiscal automático.
 
@@ -55,7 +55,7 @@ Reglas:
 
 Una plantilla define nombre, descripción, categoría, periodicidad, fecha relativa/criterio de generación, prioridad por defecto, rol o responsable por defecto y estado activo.
 
-La primera versión admite periodicidad mensual. No asumir automáticamente el día de vencimiento fiscal. El usuario define día del mes y comportamiento de fin de mes (último día, día anterior hábil si lo calcula manualmente o fecha fija). Las fechas fiscales específicas deben cargarse o verificarse por el estudio.
+La primera versión admite periodicidad mensual. La zona horaria operativa inicial es `America/Argentina/Mendoza`; guardar timestamps UTC y calcular/mostrar fechas con esa zona explícita. No asumir automáticamente el día de vencimiento fiscal. El usuario define día del mes y comportamiento de fin de mes (último día, día anterior hábil si lo calcula manualmente o fecha fija). Las fechas fiscales específicas deben cargarse o verificarse por el estudio.
 
 Idempotencia: cada instancia generada se identifica por tenant, plantilla, cliente y período/ocurrencia. Ejecutar dos veces el generador no debe crear duplicados.
 
