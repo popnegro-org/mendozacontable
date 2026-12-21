@@ -18,7 +18,7 @@ vi.mock('express-oauth2-jwt-bearer', () => ({
       return
     }
 
-    req.auth = { payload: { sub: 'auth0|route-test-user' } }
+    Object.assign(req, { auth: { payload: { sub: 'auth0|route-test-user' } } })
     next()
   },
 }))
