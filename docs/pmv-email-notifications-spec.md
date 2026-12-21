@@ -153,7 +153,7 @@ Las tablas son diseño preliminar. No ejecutar migraciones hasta verificar el es
 - `id uuid primary key`, `tenant_id uuid not null`, `schedule_id uuid null`
 - `client_id uuid not null`, `template_id uuid not null`, `template_version integer not null`
 - `recipient_email text not null`, `subject_snapshot text not null`, `body_snapshot text not null`
-- `idempotency_key text not null`, `status text not null`
+- `idempotency_key text not null`, `status text not null check (status in ('draft','scheduled','queued','processing','accepted','delivered','failed','bounced','cancelled'))`
 - `attempt_count integer not null default 0`, `next_attempt_at timestamptz null`
 - `provider_message_id text null`, `last_error_code text null`
 - `scheduled_at timestamptz not null`, `processed_at timestamptz null`, timestamps
