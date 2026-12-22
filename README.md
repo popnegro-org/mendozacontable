@@ -19,7 +19,7 @@ Plataforma privada de Mendoza Contable para centralizar la recopilación, valida
 ## Desarrollo
 
 ```bash
-npm install
+npm ci
 npm run dev
 
 # En otra terminal
@@ -33,12 +33,12 @@ npm run dev:api
 - `WEB_ORIGIN`: lista de orígenes web permitidos separados por coma.
 - `PORT`: puerto HTTP (por defecto 3001).
 
-La API expone además:
-- `GET /api/tenants`: organizaciones asociadas al subject del access token Auth0.
+La API incluye endpoints de gestión de organizaciones y clientes protegidos por JWT Auth0:
+- `GET /api/tenants`: organizaciones asociadas al subject del access token.
 - `GET /api/clients?tenantId=<uuid>`: clientes del tenant, después de verificar la membresía dentro de una transacción.
 - `POST /api/clients?tenantId=<uuid>`: crea un cliente con CUIT validado y registra el evento de auditoría en la misma transacción; los miembros `viewer` sólo pueden consultar.
 
-Ambos endpoints requieren bearer token válido. El backend deriva la identidad del JWT verificado; el `tenantId` solicitado nunca se considera autorización y se comprueba contra `memberships`. El contexto `app.auth_subject` y `app.tenant_id` se establece con alcance transaccional para que RLS limite la consulta. No se deben conectar previews a la base de producción.
+El dashboard desplegado actualmente inicia en **modo demostración sin Auth0** y utiliza datos ficticios/locales. Por eso, la disponibilidad de estos endpoints en el backend no significa que el dashboard tenga habilitada la gestión conectada. Para invocarlos se requiere un access token válido y configuración Auth0/servidor compatible. El backend deriva la identidad del JWT verificado; el `tenantId` solicitado nunca se considera autorización y se comprueba contra `memberships`. El contexto `app.auth_subject` y `app.tenant_id` se establece con alcance transaccional para que RLS limite la consulta. No se deben conectar previews a la base de producción.
 
 La creación de clientes está habilitada sólo para miembros `owner`, `accountant` y `operator`. La API no expone edición ni eliminación. Todavía no existe importación persistente ni generación de informes fiscales.
 
@@ -122,4 +122,4 @@ Se incorpora `db/migrations/0001_initial.sql` como primera versión del esquema:
 5. Conceder únicamente los permisos SQL necesarios al rol runtime y probar aislamiento entre dos organizaciones.
 6. Configurar backups, retención y cifrado antes de cargar información fiscal.
 
-La migración define el esquema y las políticas, pero **no se ejecutó contra una base Neon**. La API aún no implementa autenticación, selección de organización ni endpoints de persistencia; por lo tanto, esta base no habilita todavía el procesamiento de datos reales. La creación inicial de organizaciones y membresías debe realizarse mediante un flujo administrativo controlado.
+La migración define el esquema y las políticas; las pruebas de CI aplican el esquema sobre PostgreSQL efímero y verifican el aislamiento. Esto no acredita una migración operativa sobre Neon Production. Aunque el backend contiene middleware JWT y endpoints de clientes multiempresa, el dashboard permanece desconectado de ellos mientras se mantenga el modo demostración sin Auth0. No habilitar procesamiento fiscal real hasta completar configuración de autenticación, entorno de base de datos aislado, pruebas E2E y validación profesional. La creación inicial de organizaciones y membresías debe realizarse mediante un flujo administrativo controlado.
