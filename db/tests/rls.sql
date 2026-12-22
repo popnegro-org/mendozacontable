@@ -25,6 +25,28 @@ INSERT INTO tax_periods (id, tenant_id, client_id, period) VALUES
   ('30000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '202611'),
   ('40000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', '202611');
 
+INSERT INTO document_templates (id, tenant_id, name, work_type, created_by) VALUES
+  ('50000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'Template A', 'monthly_accounting', 'subject-a'),
+  ('60000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', 'Template B', 'monthly_accounting', 'subject-b');
+
+INSERT INTO document_template_items (id, tenant_id, template_id, label, position) VALUES
+  ('70000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'Requirement A', 0),
+  ('80000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000001', 'Requirement B', 0);
+
+INSERT INTO client_document_checklists
+  (id, tenant_id, client_id, tax_period_id, template_id, template_version, created_by)
+VALUES
+  ('90000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001',
+   '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001',
+   '50000000-0000-4000-8000-000000000001', 1, 'subject-a');
+
+INSERT INTO client_document_items
+  (id, tenant_id, checklist_id, template_id, template_item_id, label_snapshot, updated_by)
+VALUES
+  ('a0000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001',
+   '90000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001',
+   '70000000-0000-4000-8000-000000000001', 'Requirement A', 'subject-a');
+
 SET LOCAL ROLE app_runtime;
 SELECT set_config('app.auth_subject', 'subject-a', true);
 
@@ -48,6 +70,18 @@ BEGIN
   END IF;
   IF (SELECT count(*) FROM tax_periods) <> 2 THEN
     RAISE EXCEPTION 'RLS failure: tenant A should see exactly its two periods';
+  END IF;
+  IF (SELECT count(*) FROM document_templates) <> 1 THEN
+    RAISE EXCEPTION 'RLS failure: tenant A should see only its document template';
+  END IF;
+  IF (SELECT count(*) FROM document_template_items) <> 1 THEN
+    RAISE EXCEPTION 'RLS failure: tenant A should see only its template item';
+  END IF;
+  IF (SELECT count(*) FROM client_document_checklists) <> 1 THEN
+    RAISE EXCEPTION 'RLS failure: tenant A should see only its document checklist';
+  END IF;
+  IF (SELECT count(*) FROM client_document_items) <> 1 THEN
+    RAISE EXCEPTION 'RLS failure: tenant A should see only its checklist items';
   END IF;
 
   BEGIN
