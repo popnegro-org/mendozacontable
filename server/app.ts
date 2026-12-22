@@ -114,7 +114,7 @@ app.post('/api/clients', requireAuth, async (request, response) => {
   }
 
   const validation = validateClientInput(request.body)
-  if (!validation.valid) {
+  if (validation.valid === false) {
     response.status(400).json({ error: validation.error })
     return
   }
