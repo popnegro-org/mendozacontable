@@ -12,7 +12,7 @@ function AuthGate() {
       <main className="auth-gate">
         <section className="auth-gate-card">
           <div className="brand-mark">M</div>
-          <h1>Martínez Contable</h1>
+          <h1>Mendoza Contable</h1>
           <p>Ingresá con tu cuenta autorizada para acceder al panel de gestión.</p>
           <button className="auth-button" onClick={() => void loginWithRedirect()}>Iniciar sesión</button>
         </section>
