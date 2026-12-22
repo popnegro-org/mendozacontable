@@ -7,6 +7,6 @@ import './styles.css'
 // únicamente los datos de demostración locales. La API conserva sus guards.
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App authEnabled={false} />
+    <App />
   </React.StrictMode>,
 )
