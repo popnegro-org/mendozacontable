@@ -52,7 +52,7 @@ function App() {
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobileNav ? 'sidebar--open' : ''}`}>
-        <div className="brand"><div className="brand-mark">M</div><div><strong>Martínez</strong><span>CONTABLE</span></div><button className="icon-button mobile-close" aria-label="Cerrar menú" onClick={() => setMobileNav(false)}><X size={18} /></button></div>
+        <div className="brand"><div className="brand-mark">M</div><div><strong>Mendoza</strong><span>CONTABLE</span></div><button className="icon-button mobile-close" aria-label="Cerrar menú" onClick={() => setMobileNav(false)}><X size={18} /></button></div>
         <div className="workspace-label">ESTUDIO</div>
         <nav className="nav-list" aria-label="Navegación principal">
           <a className="nav-item nav-item--active" href="#inicio"><LayoutDashboard size={18} />Resumen</a>
@@ -65,7 +65,7 @@ function App() {
           <div className="connection-card"><div className="connection-icon"><ShieldCheck size={17} /></div><div><strong>Conexiones fiscales</strong><span>Configuración pendiente</span></div><span className="connection-dot" /></div>
           <a className="nav-item" href="#configuracion"><Settings2 size={18} />Configuración</a>
           <a className="nav-item" href="#ayuda"><CircleHelp size={18} />Centro de ayuda</a>
-          <div className="profile"><div className="avatar">MC</div><div className="profile-copy"><strong>Martínez Contable</strong><span>Administrador</span></div><ChevronDown size={16} className="muted-icon" /></div>
+          <div className="profile"><div className="avatar">MC</div><div className="profile-copy"><strong>Mendoza Contable</strong><span>Administrador</span></div><ChevronDown size={16} className="muted-icon" /></div>
         </div>
       </aside>
 
@@ -100,7 +100,7 @@ function App() {
           </section>
 
           <section className="panel activity-panel" id="historial"><div className="panel-heading"><div><h2>Actividad reciente</h2><p>Últimos movimientos registrados en el panel.</p></div><button className="text-button" onClick={() => setNotice('El historial completo estará disponible cuando se integre la persistencia de datos.')}>Ver historial <ArrowUpRight size={15} /></button></div><div className="activity-list"><div className="activity-item"><div className="activity-icon activity-icon--green"><FileCheck2 size={17} /></div><div className="activity-copy"><strong>Informe preparado · Andes Distribuciones S.A.</strong><span>Período noviembre 2026 · Datos de demostración</span></div><time>Hoy, 10:42</time><span className="activity-tag">Demo</span></div><div className="activity-item"><div className="activity-icon activity-icon--blue"><ArrowDownToLine size={17} /></div><div className="activity-copy"><strong>Archivo importado · Bodega del Parque S.A.</strong><span>Comprobantes de compras · Datos de demostración</span></div><time>Ayer, 16:18</time><span className="activity-tag">Demo</span></div><div className="activity-item"><div className="activity-icon activity-icon--amber"><WalletCards size={17} /></div><div className="activity-copy"><strong>Revisión pendiente · Cuyo Servicios SRL</strong><span>Falta incorporar saldo anterior</span></div><time>09 dic, 11:05</time><span className="activity-tag">Demo</span></div></div></section>
-          <footer className="page-footer"><span>Martínez Contable <span>·</span> Plataforma de gestión interna</span><span>Versión inicial · Entorno de demostración</span></footer>
+          <footer className="page-footer"><span>Mendoza Contable <span>·</span> Plataforma de gestión interna</span><span>Versión inicial · Entorno de demostración</span></footer>
         </div>
       </main>
       {notice && <div className="notice" role="status"><span>{notice}</span><button aria-label="Cerrar aviso" onClick={() => setNotice('')}><X size={16} /></button></div>}
