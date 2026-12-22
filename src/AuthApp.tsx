@@ -22,14 +22,14 @@ function AuthGate() {
 
   return (
     <>
-      <App authEnabled />
+      <App />
       <AuthApiStatus />
     </>
   )
 }
 
 export default function AuthApp() {
-  if (!isAuth0Configured) return <App authEnabled={false} />
+  if (!isAuth0Configured) return <App />
 
   return (
     <Auth0Provider
