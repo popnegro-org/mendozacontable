@@ -1,10 +1,12 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import AuthApp from './AuthApp'
+import App from './App'
 import './styles.css'
 
+// PMV temporalmente público: se omite el proveedor Auth0 y se muestran
+// únicamente los datos de demostración locales. La API conserva sus guards.
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <AuthApp />
+    <App authEnabled={false} />
   </React.StrictMode>,
 )
