@@ -1,6 +1,6 @@
 # Mendoza Contable — PMV
 
-Plataforma privada para centralizar la recopilación, validación y generación de informes impositivos de Martínez Contable.
+Plataforma privada de Mendoza Contable para centralizar la recopilación, validación y generación de informes impositivos.
 
 > **Estado:** prototipo de interfaz. Los datos visibles son ficticios. No existe conexión operativa con ARCA ni procesamiento fiscal real en esta versión.
 
