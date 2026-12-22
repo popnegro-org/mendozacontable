@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Activity, ArrowDownToLine, ArrowUpRight, Bell, Building2, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, FileBarChart2, FileCheck2, FileClock, FileSpreadsheet, LayoutDashboard, Menu, Plus, Search, Settings2, ShieldCheck, Users, WalletCards, X } from 'lucide-react'
 import { demoClients, type ClientStatus } from './data'
-import { AuthControls } from './AuthControls'
 
 const statusClass: Record<ClientStatus, string> = { 'Al día': 'status status--ok', Pendiente: 'status status--pending', 'En revisión': 'status status--review' }
 
-function App({ authEnabled }: { authEnabled: boolean }) {
+function App() {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('Todos')
   const [period, setPeriod] = useState('Noviembre 2026')
@@ -72,7 +71,7 @@ function App({ authEnabled }: { authEnabled: boolean }) {
 
       {mobileNav && <button className="mobile-backdrop" aria-label="Cerrar navegación" onClick={() => setMobileNav(false)} />}
       <main className="main-content" id="inicio">
-        <header className="topbar"><button className="icon-button mobile-menu" aria-label="Abrir menú" onClick={() => setMobileNav(true)}><Menu size={20} /></button><div className="breadcrumb">Estudio <span>/</span> <strong>Resumen</strong></div><div className="topbar-actions">{authEnabled ? <AuthControls /> : <span className="auth-status">Modo demostración · sin inicio de sesión</span>}<span className="today-label"><CalendarDays size={15} /> Jueves, 10 de diciembre de 2026</span><button className="icon-button notification-button" aria-label="Notificaciones"><Bell size={18} /><i /></button></div></header>
+        <header className="topbar"><button className="icon-button mobile-menu" aria-label="Abrir menú" onClick={() => setMobileNav(true)}><Menu size={20} /></button><div className="breadcrumb">Estudio <span>/</span> <strong>Resumen</strong></div><div className="topbar-actions"><span className="auth-status">Modo demostración · sin inicio de sesión</span><span className="today-label"><CalendarDays size={15} /> Jueves, 10 de diciembre de 2026</span><button className="icon-button notification-button" aria-label="Notificaciones"><Bell size={18} /><i /></button></div></header>
         <div className="page-wrap">
           <section className="welcome-row"><div><div className="eyebrow">PANEL DE GESTIÓN</div><h1>Resumen del estudio</h1><p>Una vista general de tus clientes y tareas impositivas.</p></div><button className="primary-button" onClick={() => document.getElementById('report-client')?.focus()}><Plus size={17} /> Nuevo informe</button></section>
 
