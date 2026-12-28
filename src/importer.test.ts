@@ -75,6 +75,66 @@ describe('parseInvoiceWorkbook', () => {
     expect(result.issues[0].message).toContain('duplicado')
   })
 
+  it('rejects negative, empty-currency and malformed amount values instead of coercing them to zero', () => {
+    const rows = [
+      { ...validRow, 'Neto gravado': '-1' },
+      { ...validRow, 'Neto gravado': '
+  it('parses spreadsheet decimal values with US separators as well', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '1,234.50', IVA: '259.25', Total: '1,493.75' }]))
+    expect(result.valid[0]?.netAmount).toBe(1234.5)
+    expect(result.valid[0]?.vatAmount).toBe(259.25)
+    expect(result.valid[0]?.totalAmount).toBe(1493.75)
+  })
+
+  it('parses grouped integer amounts without treating thousands as decimals', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '1.234', IVA: '1,234', Total: '2.468' }]))
+    expect(result.valid[0]).toMatchObject({ netAmount: 1234, vatAmount: 1234, totalAmount: 2468 })
+  })
+
+  it('preserves three-decimal fractional amounts below one', () => {
+    const dot = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '0.123', IVA: '0,123', Total: '0.246' }]))
+    expect(dot.valid[0]).toMatchObject({ netAmount: 0.123, vatAmount: 0.123, totalAmount: 0.246 })
+  })
+
+  it('rejects impossible calendar dates', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, Fecha: '31/02/2026' }]))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('fecha inválida')
+  })
+
+  it('rejects an incorrect CUIT check digit', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, CUIT: '30-12345678-9' }]))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('dígito verificador')
+  })
+
+  it('rejects worksheets that exceed the row limit before materializing rows', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([validRow], 'A1:H50002'))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('50.000 comprobantes')
+  })
+
+  it('rejects worksheets that exceed the column limit', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([validRow], 'A1:CW2'))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('100 columnas')
+  })
+
+  it('reports missing required columns', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ CUIT: '30-12345678-1', Fecha: '10/11/2026' }]))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues[0].message).toContain('Faltan columnas obligatorias')
+  })
+})
+ },
+      { ...validRow, 'Neto gravado': 'sin dato' },
+    ]
+    const result = parseInvoiceWorkbook(makeWorkbook(rows))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues).toHaveLength(3)
+    expect(result.issues.every((issue) => issue.message.includes('importe neto'))).toBe(true)
+  })
+
   it('parses spreadsheet decimal values with US separators as well', () => {
     const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '1,234.50', IVA: '259.25', Total: '1,493.75' }]))
     expect(result.valid[0]?.netAmount).toBe(1234.5)
