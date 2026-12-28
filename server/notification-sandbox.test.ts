@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  createNotificationIdempotencyKey,
+  cancelNotificationSimulation,\n  createNotificationIdempotencyKey,
   renderNotificationTemplate,
   simulateNotification,
   type NotificationTemplate,
@@ -116,6 +116,24 @@ describe('simulateNotification', () => {
     const finalFailure = simulateNotification({ ...base, scenario: 'failure', attempt: 3 })
     expect(finalFailure).toMatchObject({
       valid: true, value: { status: 'failed_simulated', nextAttemptAt: null, events: [{ type: 'attempt_simulated' }] },
+    })
+  })
+
+  it('cancels queued retries without deleting the existing simulation history', () => {
+    const deferred = simulateNotification({ ...base, scenario: 'deferred' })
+    if (!deferred.valid) throw new Error('fixture simulation invalid')
+    const cancelled = cancelNotificationSimulation(deferred.value, '2026-12-20T12:01:00.000Z')
+    expect(cancelled).toMatchObject({
+      valid: true,
+      value: {
+        status: 'cancelled',
+        nextAttemptAt: null,
+        events: [
+          { type: 'attempt_simulated', status: 'deferred_simulated' },
+          { type: 'retry_scheduled', status: 'deferred_simulated' },
+          { type: 'cancelled', status: 'cancelled', detailCode: 'simulation_cancelled' },
+        ],
+      },
     })
   })
 
