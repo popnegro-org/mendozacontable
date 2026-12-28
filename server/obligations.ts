@@ -55,6 +55,10 @@ function isCalendarDate(value: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
 }
 
+function isTimestamp(value: string): boolean {
+  return typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && Number.isFinite(Date.parse(value))
+}
+
 function isTimezone(value: string): boolean {
   try {
     new Intl.DateTimeFormat('en', { timeZone: value })
@@ -66,7 +70,7 @@ function isTimezone(value: string): boolean {
 
 export function createObligation(input: unknown, actor: string, now: string): DomainResult<{ obligation: Obligation; event: ObligationEvent }> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { valid: false, error: 'invalid_obligation' }
-  if (!actor.trim() || !Number.isFinite(Date.parse(now))) return { valid: false, error: 'invalid_obligation_actor_or_timestamp' }
+  if (typeof actor !== 'string' || !actor.trim() || !isTimestamp(now)) return { valid: false, error: 'invalid_obligation_actor_or_timestamp' }
 
   const candidate = input as Record<string, unknown>
   const title = typeof candidate.title === 'string' ? candidate.title.trim() : ''
@@ -140,7 +144,10 @@ export function transitionObligation(
   now: string,
   reason?: string | null,
 ): DomainResult<{ obligation: Obligation; event: ObligationEvent }> {
-  if (!actor.trim() || !Number.isFinite(Date.parse(now))) return { valid: false, error: 'invalid_obligation_actor_or_timestamp' }
+  if (typeof actor !== 'string' || !actor.trim() || !isTimestamp(now)) return { valid: false, error: 'invalid_obligation_actor_or_timestamp' }
+  if (!obligation || typeof obligation !== 'object' || !OBLIGATION_STATUSES.includes(obligation.status)) {
+    return { valid: false, error: 'invalid_obligation' }
+  }
   if (!OBLIGATION_STATUSES.includes(nextStatus) || !TRANSITIONS[obligation.status].includes(nextStatus)) {
     return { valid: false, error: 'invalid_obligation_transition' }
   }
