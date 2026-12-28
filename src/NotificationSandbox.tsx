@@ -24,6 +24,8 @@ const scenarioLabels: Record<NotificationScenario, string> = {
   failure: 'Falla simulada',
 }
 
+type NotificationFormValues = { client: string; recipient: string; period: string; amount: string; scheduledAt: string; scenario: NotificationScenario }
+
 const statusLabels: Record<NotificationSimulation['status'], string> = {
   queued: 'Programada',
   sent_simulated: 'Entregada (simulada)',
@@ -45,25 +47,29 @@ export default function NotificationSandbox() {
   const [scenario, setScenario] = useState<NotificationScenario>('success')
   const [scheduledAt, setScheduledAt] = useState('')
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  const [lastScenario, setLastScenario] = useState<NotificationScenario>('success')
+  const [retryValues, setRetryValues] = useState<NotificationFormValues | null>(null)
   const [history, setHistory] = useState<NotificationSimulation[]>([])
   const [error, setError] = useState('')
 
   const latest = history[history.length - 1] ?? null
 
-  function runSimulation(attempt = 1, scenarioToRun: NotificationScenario = scenario) {
-    setLastScenario(scenarioToRun)
+  function runSimulation(
+    attempt = 1,
+    scenarioToRun: NotificationScenario = scenario,
+    values: NotificationFormValues = { client, recipient, period, amount, scheduledAt, scenario: scenarioToRun },
+  ) {
+    setRetryValues(values)
     setError('')
     const now = new Date().toISOString()
-    const schedule = scheduledAt ? new Date(scheduledAt).toISOString() : now
+    const schedule = values.scheduledAt ? new Date(values.scheduledAt).toISOString() : now
     const result = simulateNotification({
       tenantId: 'tenant-demo-mendoza',
       notificationType: 'honorarium_reminder',
       recipientRef: 'client-demo-001',
-      recipientPreview: recipient.trim(),
-      reference: period.trim().toLowerCase().replace(/\s+/g, '-'),
+      recipientPreview: values.recipient.trim(),
+      reference: values.period.trim().toLowerCase().replace(/\s+/g, '-'),
       template,
-      variables: { client: client.trim(), amount: Number(amount), period: period.trim() },
+      variables: { client: values.client.trim(), amount: Number(values.amount), period: values.period.trim() },
       scheduledAt: schedule,
       simulatedAt: now,
       timezone,
@@ -85,8 +91,8 @@ export default function NotificationSandbox() {
   }
 
   function retry() {
-    if (!latest || latest.attempt >= 3) return
-    runSimulation(latest.attempt + 1, lastScenario)
+    if (!latest || !retryValues || latest.attempt >= 3) return
+    runSimulation(latest.attempt + 1, retryValues.scenario, retryValues)
   }
 
   function cancel() {
@@ -148,7 +154,7 @@ export default function NotificationSandbox() {
           <div className="sandbox-card-heading"><div className="sandbox-heading-icon"><Clock3 size={18} /></div><div><h2>Resultado de la simulación</h2><p>Historial temporal de esta sesión del navegador</p></div><span className="sandbox-history-count">{history.length} {history.length === 1 ? 'ejecución' : 'ejecuciones'}</span></div>
           {!latest ? <div className="sandbox-empty">Todavía no hay simulaciones. Completá los datos y ejecutá una prueba.</div> : <div className="sandbox-result">
             <div className="sandbox-result-status"><span className={`sandbox-status-dot sandbox-status-dot--${latest.status}`} /> <strong>{statusLabels[latest.status]}</strong><time>{formatDate(latest.events[latest.events.length - 1].at)}</time></div>
-            <div className="sandbox-result-details"><div><span>Destinatario</span><strong>{recipient}</strong></div><div><span>Intento</span><strong>{latest.attempt} / 3</strong></div><div><span>Próximo intento</span><strong>{latest.nextAttemptAt ? formatDate(latest.nextAttemptAt) : 'No programado'}</strong></div></div>
+            <div className="sandbox-result-details"><div><span>Destinatario</span><strong>{retryValues?.recipient ?? recipient}</strong></div><div><span>Intento</span><strong>{latest.attempt} / 3</strong></div><div><span>Próximo intento</span><strong>{latest.nextAttemptAt ? formatDate(latest.nextAttemptAt) : 'No programado'}</strong></div></div>
             <div className="sandbox-events">{latest.events.map((event, index) => <div className="sandbox-event" key={`${event.type}-${index}`}><CheckCircle2 size={15} /><span>{event.type === 'queued' ? 'Programación registrada' : event.type === 'retry_scheduled' ? 'Reintento programado' : event.type === 'cancelled' ? 'Simulación cancelada' : 'Intento simulado'} · {event.detailCode}</span><time>{formatDate(event.at)}</time></div>)}</div>
             <div className="sandbox-result-actions">
               {latest.nextAttemptAt && latest.attempt < 3 && latest.status !== 'queued' && <button type="button" className="sandbox-secondary" onClick={retry}><RotateCcw size={14} /> Simular reintento</button>}
