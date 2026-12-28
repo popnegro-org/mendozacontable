@@ -2,8 +2,19 @@
 
 **Producto y marca visible:** Mendoza Contable (confirmado).  
 **Dominio previsto:** `mendozacontable.com.ar`; no conectado.  
-**Estado:** diseño funcional/técnico preliminar. No implica implementación ni activación de la integración pausada.  
+**Estado:** especificación funcional con primera fundación técnica en rama candidata. Incluye modelo SQL aislado por tenant y reglas de dominio probadas; todavía no incluye API, interfaz operativa ni persistencia conectada.
 **Dependencias:** cartera de clientes y acceso autenticado con aislamiento por tenant. La PR #3 que propone conectar clientes permanece separada y sin fusionar.
+
+## Estado de implementación (rama candidata)
+
+- Añadida migración `0002_document_control.sql` con plantillas versionadas, ítems, checklists e ítems snapshot.
+- Las cuatro tablas nuevas aplican RLS + FORCE RLS y políticas basadas en `app.tenant_id`.
+- Las claves foráneas compuestas impiden asociaciones entre tenants y entre clientes/períodos incompatibles.
+- La unicidad de cliente/período/plantilla/versión impide checklists duplicados.
+- Reglas de estados, notas obligatorias, snapshots y cálculo de avance tienen pruebas unitarias.
+- CI incorpora aplicación de migración y pruebas SQL de restricciones y aislamiento.
+
+**Pendiente:** endpoints autenticados, autorización por rol, transacciones de creación/actualización, auditoría de cambios, exportación CSV y pantalla operativa. La migración no se aplicó a Neon ni a ningún entorno productivo. No se habilita Auth0 ni se introduce un proveedor de identidad alternativo en esta iteración.
 
 ## 1. Objetivo y alcance
 
