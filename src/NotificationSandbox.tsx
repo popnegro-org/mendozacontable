@@ -44,13 +44,15 @@ export default function NotificationSandbox() {
   const [amount, setAmount] = useState('12500')
   const [scenario, setScenario] = useState<NotificationScenario>('success')
   const [scheduledAt, setScheduledAt] = useState('')
-  const [timezone, setTimezone] = useState('America/Argentina/Mendoza')
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  const [lastScenario, setLastScenario] = useState<NotificationScenario>('success')
   const [history, setHistory] = useState<NotificationSimulation[]>([])
   const [error, setError] = useState('')
 
   const latest = history[history.length - 1] ?? null
 
-  function runSimulation(attempt = 1) {
+  function runSimulation(attempt = 1, scenarioToRun: NotificationScenario = scenario) {
+    setLastScenario(scenarioToRun)
     setError('')
     const now = new Date().toISOString()
     const schedule = scheduledAt ? new Date(scheduledAt).toISOString() : now
@@ -65,7 +67,7 @@ export default function NotificationSandbox() {
       scheduledAt: schedule,
       simulatedAt: now,
       timezone,
-      scenario,
+      scenario: scenarioToRun,
       attempt,
     })
     if (!result.valid) {
@@ -84,7 +86,7 @@ export default function NotificationSandbox() {
 
   function retry() {
     if (!latest || latest.attempt >= 3) return
-    runSimulation(latest.attempt + 1)
+    runSimulation(latest.attempt + 1, lastScenario)
   }
 
   function cancel() {
@@ -126,7 +128,7 @@ export default function NotificationSandbox() {
               </div>
               <label>Resultado a simular<select value={scenario} onChange={(event) => setScenario(event.target.value as NotificationScenario)}>{Object.entries(scenarioLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Programar para (opcional)<input type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} /></label>
-              <label>Zona horaria<select value={timezone} onChange={(event) => setTimezone(event.target.value)}><option value="America/Argentina/Mendoza">Argentina · Mendoza</option><option value="America/Argentina/Buenos_Aires">Argentina · Buenos Aires</option><option value="UTC">UTC</option></select></label>
+              <div className="sandbox-timezone">Zona horaria detectada del navegador: <strong>{timezone}</strong></div>
               {error && <p className="sandbox-error" role="alert">{error}</p>}
               <button className="sandbox-primary" type="submit"><BellRing size={16} /> Simular notificación</button>
             </form>
