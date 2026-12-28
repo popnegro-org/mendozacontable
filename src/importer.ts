@@ -127,9 +127,9 @@ function parseAmount(value: unknown): number | null {
     if (normalized.lastIndexOf(',') > normalized.lastIndexOf('.')) normalized = normalized.replace(/\./g, '').replace(',', '.')
     else normalized = normalized.replace(/,/g, '')
   } else if (normalized.includes(',')) {
-    normalized = /^\d{1,3}(,\d{3})+$/.test(normalized) ? normalized.replace(/,/g, '') : normalized.replace(',', '.')
+    normalized = /^[1-9]\d{0,2}(,\d{3})+$/.test(normalized) ? normalized.replace(/,/g, '') : normalized.replace(',', '.')
   } else if (normalized.includes('.')) {
-    if (/^\d{1,3}(\.\d{3})+$/.test(normalized)) normalized = normalized.replace(/\./g, '')
+    if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(normalized)) normalized = normalized.replace(/\./g, '')
   }
   const parsed = Number(normalized)
   return Number.isFinite(parsed) ? parsed : null
