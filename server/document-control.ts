@@ -44,6 +44,10 @@ export function validateDocumentItemUpdate(input: unknown):
     return { valid: false, error: 'invalid_document_item_status' }
   }
 
+  if (candidate.note !== undefined && candidate.note !== null && typeof candidate.note !== 'string') {
+    return { valid: false, error: 'invalid_document_item_note' }
+  }
+
   const note = typeof candidate.note === 'string' ? candidate.note.trim() : ''
   if (note.length > MAX_NOTE_LENGTH) {
     return { valid: false, error: 'document_note_too_long' }
