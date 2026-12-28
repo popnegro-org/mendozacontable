@@ -22,12 +22,15 @@ describe('createObligation', () => {
     expect(created).toMatchObject({
       valid: true,
       value: {
-        title: 'Presentar documentación',
-        dueDate: '2026-12-30',
-        timezone: 'America/Argentina/Mendoza',
-        status: 'pending',
-        createdBy: 'member|owner',
-        completedAt: null,
+        obligation: {
+          title: 'Presentar documentación',
+          dueDate: '2026-12-30',
+          timezone: 'America/Argentina/Mendoza',
+          status: 'pending',
+          createdBy: 'member|owner',
+          completedAt: null,
+        },
+        event: { type: 'created', from: null, to: 'pending', actor: 'member|owner' },
       },
     })
   })
@@ -48,7 +51,7 @@ describe('createObligation', () => {
 describe('transitionObligation', () => {
   it('requires a reason to block or cancel', () => {
     if (!created.valid) throw new Error('fixture invalid')
-    expect(transitionObligation(created.value, 'blocked', 'member|operator', '2026-12-02T10:00:00Z')).toEqual({
+    expect(transitionObligation(created.value.obligation, 'blocked', 'member|operator', '2026-12-02T10:00:00Z')).toEqual({
       valid: false,
       error: 'obligation_block_reason_required',
     })
