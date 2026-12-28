@@ -69,7 +69,7 @@ const RETRY_DELAYS_MINUTES = [5, 30] as const
 const PLACEHOLDER = /{{\s*([a-zA-Z][a-zA-Z0-9_]*)\s*}}/g
 
 function isValidTimestamp(value: string): boolean {
-  return typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) && Number.isFinite(Date.parse(value))
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value))
 }
 
 function isTimezone(value: string): boolean {
@@ -155,7 +155,7 @@ export function renderNotificationTemplate(
   if (!subject.valid) return subject
   const bodyText = renderPart(template.bodyText, variables, template.variables, false)
   if (!bodyText.valid) return bodyText
-  if (/[\\r\\n]/.test(subject.value)) return { valid: false, error: 'invalid_notification_subject' }
+  if (/[\r\n]/.test(subject.value)) return { valid: false, error: 'invalid_notification_subject' }
   const bodyHtml = template.bodyHtml == null
     ? { valid: true as const, value: null }
     : renderPart(template.bodyHtml, variables, template.variables, true)
