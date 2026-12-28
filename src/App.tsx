@@ -5,6 +5,8 @@ import { demoClients, type ClientStatus } from './data'
 const statusClass: Record<ClientStatus, string> = { 'Al día': 'status status--ok', Pendiente: 'status status--pending', 'En revisión': 'status status--review' }
 
 function App() {
+  const todayLabel = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  const formattedToday = todayLabel.charAt(0).toLocaleUpperCase('es-AR') + todayLabel.slice(1)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('Todos')
   const [period, setPeriod] = useState('Noviembre 2026')
@@ -71,7 +73,7 @@ function App() {
 
       {mobileNav && <button className="mobile-backdrop" aria-label="Cerrar navegación" onClick={() => setMobileNav(false)} />}
       <main className="main-content" id="inicio">
-        <header className="topbar"><button className="icon-button mobile-menu" aria-label="Abrir menú" onClick={() => setMobileNav(true)}><Menu size={20} /></button><div className="breadcrumb">Estudio <span>/</span> <strong>Resumen</strong></div><div className="topbar-actions"><span className="auth-status">Modo demostración · sin inicio de sesión</span><span className="today-label"><CalendarDays size={15} /> Jueves, 10 de diciembre de 2026</span><button className="icon-button notification-button" aria-label="Notificaciones"><Bell size={18} /><i /></button></div></header>
+        <header className="topbar"><button className="icon-button mobile-menu" aria-label="Abrir menú" onClick={() => setMobileNav(true)}><Menu size={20} /></button><div className="breadcrumb">Estudio <span>/</span> <strong>Resumen</strong></div><div className="topbar-actions"><span className="auth-status">Modo demostración · sin inicio de sesión</span><span className="today-label"><CalendarDays size={15} /> {formattedToday}</span><button className="icon-button notification-button" aria-label="Notificaciones"><Bell size={18} /><i /></button></div></header>
         <div className="page-wrap">
           <section className="welcome-row"><div><div className="eyebrow">PANEL DE GESTIÓN</div><h1>Resumen del estudio</h1><p>Una vista general de tus clientes y tareas impositivas.</p></div><button className="primary-button" onClick={() => document.getElementById('report-client')?.focus()}><Plus size={17} /> Nuevo informe</button></section>
 
