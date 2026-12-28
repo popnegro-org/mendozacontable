@@ -139,13 +139,13 @@ export function transitionObligation(
   if (!OBLIGATION_STATUSES.includes(nextStatus) || !TRANSITIONS[obligation.status].includes(nextStatus)) {
     return { valid: false, error: 'invalid_obligation_transition' }
   }
+  if (reason !== undefined && reason !== null && typeof reason !== 'string') {
+    return { valid: false, error: 'invalid_obligation_reason' }
+  }
   const normalizedReason = typeof reason === 'string' ? reason.trim() : ''
   if ((nextStatus === 'blocked' || nextStatus === 'cancelled') &&
       (!normalizedReason || normalizedReason.length > MAX_REASON_LENGTH)) {
     return { valid: false, error: nextStatus === 'blocked' ? 'obligation_block_reason_required' : 'obligation_cancel_reason_required' }
-  }
-  if (reason !== undefined && reason !== null && typeof reason !== 'string') {
-    return { valid: false, error: 'invalid_obligation_reason' }
   }
 
   const timestamp = new Date(now).toISOString()
