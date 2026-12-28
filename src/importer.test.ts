@@ -79,12 +79,13 @@ describe('parseInvoiceWorkbook', () => {
     const currencyOnly = String.fromCharCode(36)
     const rows = [
       { ...validRow, 'Neto gravado': '-1' },
+      { ...validRow, 'Neto gravado': -1 },
       { ...validRow, 'Neto gravado': currencyOnly },
       { ...validRow, 'Neto gravado': 'sin dato' },
     ]
     const result = parseInvoiceWorkbook(makeWorkbook(rows))
     expect(result.valid).toHaveLength(0)
-    expect(result.issues).toHaveLength(3)
+    expect(result.issues).toHaveLength(4)
     expect(result.issues.every((issue) => issue.message.includes('importe neto'))).toBe(true)
   })
 
