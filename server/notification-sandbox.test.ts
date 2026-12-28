@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  cancelNotificationSimulation,\n  createNotificationIdempotencyKey,
+  cancelNotificationSimulation,
+  createNotificationIdempotencyKey,
   renderNotificationTemplate,
   simulateNotification,
   type NotificationTemplate,
