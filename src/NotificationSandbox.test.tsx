@@ -44,7 +44,6 @@ describe('NotificationSandbox', () => {
     fireEvent.click(screen.getByRole('button', { name: /simular reintento/i }))
     expect(screen.getByText('2 / 3')).toBeTruthy()
     expect(screen.getByText('Diferida (simulada)')).toBeTruthy()
-    expect(screen.getAllByText(/cliente@example\.invalid/).length).toBeGreaterThan(0)
-    expect(screen.queryByText(/otro@example\.invalid/)).toBeNull()
+    expect(screen.getByText('Destinatario').nextElementSibling?.textContent).toBe('cliente@example.invalid')
   })
 })
