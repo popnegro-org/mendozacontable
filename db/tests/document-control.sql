@@ -52,6 +52,24 @@ BEGIN
   END;
 
   BEGIN
+    INSERT INTO client_document_items
+      (tenant_id, checklist_id, template_id, label_snapshot, updated_by, status, note)
+    VALUES (v_tenant_id, v_checklist_id, v_template_id, 'Nota vacía', 'qa|synthetic', 'observed', '   ');
+    RAISE EXCEPTION 'observed item with whitespace-only note should fail';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO client_document_items
+      (tenant_id, checklist_id, template_id, label_snapshot, updated_by, status, note)
+    VALUES (v_tenant_id, v_checklist_id, v_template_id, 'Motivo vacío', 'qa|synthetic', 'not_applicable', '   ');
+    RAISE EXCEPTION 'not-applicable item with whitespace-only reason should fail';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
+  BEGIN
     INSERT INTO client_document_checklists
       (tenant_id, client_id, tax_period_id, template_id, template_version, created_by)
     VALUES (v_tenant_id, v_client_id, v_period_id, v_template_id, 1, 'qa|synthetic');

@@ -13,6 +13,17 @@ describe('validateDocumentItemUpdate', () => {
     })
   })
 
+  it('normalizes optional null notes and trims valid notes', () => {
+    expect(validateDocumentItemUpdate({ status: 'received', note: null })).toEqual({
+      valid: true,
+      value: { status: 'received', note: null },
+    })
+    expect(validateDocumentItemUpdate({ status: 'received', note: '  recibido  ' })).toEqual({
+      valid: true,
+      value: { status: 'received', note: 'recibido' },
+    })
+  })
+
   it('requires a note for observed items', () => {
     expect(validateDocumentItemUpdate({ status: 'observed' })).toEqual({
       valid: false,
@@ -28,7 +39,11 @@ describe('validateDocumentItemUpdate', () => {
     })
   })
 
-  it('rejects unknown states and oversized notes', () => {
+  it('rejects malformed notes, unknown states and oversized notes', () => {
+    expect(validateDocumentItemUpdate({ status: 'received', note: { text: 'x' } })).toEqual({
+      valid: false,
+      error: 'invalid_document_item_note',
+    })
     expect(validateDocumentItemUpdate({ status: 'approved' })).toEqual({
       valid: false,
       error: 'invalid_document_item_status',
