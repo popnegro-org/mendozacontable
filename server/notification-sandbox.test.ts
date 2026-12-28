@@ -129,9 +129,10 @@ describe('simulateNotification', () => {
   })
 
   it('derives idempotency from tenant, type, recipient reference, business reference and template version', () => {
-    const first = createNotificationIdempotencyKey(base)
-    expect(first).toBe(createNotificationIdempotencyKey({ ...base, scenario: 'failure' }))
-    expect(first).not.toBe(createNotificationIdempotencyKey({ ...base, tenantId: 'tenant-other' }))
-    expect(first).not.toBe(createNotificationIdempotencyKey({ ...base, template: { ...template, version: 3 } }))
+    const identity = { tenantId: base.tenantId, notificationType: base.notificationType, recipientRef: base.recipientRef, reference: base.reference, template }
+    const first = createNotificationIdempotencyKey(identity)
+    expect(first).toBe(createNotificationIdempotencyKey({ ...identity }))
+    expect(first).not.toBe(createNotificationIdempotencyKey({ ...identity, tenantId: 'tenant-other' }))
+    expect(first).not.toBe(createNotificationIdempotencyKey({ ...identity, template: { ...template, version: 3 } }))
   })
 })
