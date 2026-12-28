@@ -13,6 +13,17 @@ describe('validateDocumentItemUpdate', () => {
     })
   })
 
+  it('normalizes optional null notes and trims valid notes', () => {
+    expect(validateDocumentItemUpdate({ status: 'received', note: null })).toEqual({
+      valid: true,
+      value: { status: 'received', note: null },
+    })
+    expect(validateDocumentItemUpdate({ status: 'received', note: '  recibido  ' })).toEqual({
+      valid: true,
+      value: { status: 'received', note: 'recibido' },
+    })
+  })
+
   it('requires a note for observed items', () => {
     expect(validateDocumentItemUpdate({ status: 'observed' })).toEqual({
       valid: false,
