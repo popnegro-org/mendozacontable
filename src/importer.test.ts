@@ -75,10 +75,19 @@ describe('parseInvoiceWorkbook', () => {
     expect(result.issues[0].message).toContain('duplicado')
   })
 
-  it('rejects negative, empty-currency and malformed amount values instead of coercing them to zero', () => {
+  it('rejects negative, currency-only and malformed amount values instead of coercing them to zero', () => {
+    const currencyOnly = String.fromCharCode(36)
     const rows = [
       { ...validRow, 'Neto gravado': '-1' },
-      { ...validRow, 'Neto gravado': '
+      { ...validRow, 'Neto gravado': currencyOnly },
+      { ...validRow, 'Neto gravado': 'sin dato' },
+    ]
+    const result = parseInvoiceWorkbook(makeWorkbook(rows))
+    expect(result.valid).toHaveLength(0)
+    expect(result.issues).toHaveLength(3)
+    expect(result.issues.every((issue) => issue.message.includes('importe neto'))).toBe(true)
+  })
+
   it('parses spreadsheet decimal values with US separators as well', () => {
     const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '1,234.50', IVA: '259.25', Total: '1,493.75' }]))
     expect(result.valid[0]?.netAmount).toBe(1234.5)
