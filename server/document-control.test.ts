@@ -28,7 +28,11 @@ describe('validateDocumentItemUpdate', () => {
     })
   })
 
-  it('rejects unknown states and oversized notes', () => {
+  it('rejects malformed notes, unknown states and oversized notes', () => {
+    expect(validateDocumentItemUpdate({ status: 'received', note: { text: 'x' } })).toEqual({
+      valid: false,
+      error: 'invalid_document_item_note',
+    })
     expect(validateDocumentItemUpdate({ status: 'approved' })).toEqual({
       valid: false,
       error: 'invalid_document_item_status',
