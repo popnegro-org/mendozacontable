@@ -18,6 +18,15 @@ const validInput = {
 const created = createObligation(validInput, 'member|owner', '2026-12-01T12:00:00.000Z')
 
 describe('createObligation', () => {
+  it('rejects malformed actors and non-ISO timestamps at runtime', () => {
+    expect(createObligation(validInput, 42 as unknown as string, '2026-12-01T12:00:00Z')).toEqual({
+      valid: false, error: 'invalid_obligation_actor_or_timestamp',
+    })
+    expect(createObligation(validInput, 'member|owner', 'tomorrow')).toEqual({
+      valid: false, error: 'invalid_obligation_actor_or_timestamp',
+    })
+  })
+
   it('normalizes a manually confirmed due date and defaults to pending', () => {
     expect(created).toMatchObject({
       valid: true,
@@ -49,6 +58,25 @@ describe('createObligation', () => {
 })
 
 describe('transitionObligation', () => {
+  it('rejects malformed obligation objects without throwing', () => {
+    expect(transitionObligation(
+      { status: 'unknown' } as never,
+      'pending',
+      'member|operator',
+      '2026-12-02T10:00:00Z',
+    )).toEqual({ valid: false, error: 'invalid_obligation' })
+  })
+
+  it('rejects malformed actors and non-ISO timestamps at runtime', () => {
+    if (!created.valid) throw new Error('fixture invalid')
+    expect(transitionObligation(created.value.obligation, 'completed', 42 as never, '2026-12-02T10:00:00Z')).toEqual({
+      valid: false, error: 'invalid_obligation_actor_or_timestamp',
+    })
+    expect(transitionObligation(created.value.obligation, 'completed', 'member|owner', 'tomorrow')).toEqual({
+      valid: false, error: 'invalid_obligation_actor_or_timestamp',
+    })
+  })
+
   it('requires a reason to block or cancel', () => {
     if (!created.valid) throw new Error('fixture invalid')
     expect(transitionObligation(created.value.obligation, 'blocked', 'member|operator', '2026-12-02T10:00:00Z')).toEqual({
