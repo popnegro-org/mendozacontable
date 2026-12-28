@@ -120,9 +120,11 @@ function normalizeHeader(value: string): string {
 }
 
 function parseAmount(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null
   if (typeof value !== 'string' || !value.trim()) return null
   let normalized = value.replace(/[$\s]/g, '')
+  if (!normalized) return null
+
   if (normalized.includes(',') && normalized.includes('.')) {
     if (normalized.lastIndexOf(',') > normalized.lastIndexOf('.')) normalized = normalized.replace(/\./g, '').replace(',', '.')
     else normalized = normalized.replace(/,/g, '')
@@ -131,6 +133,9 @@ function parseAmount(value: unknown): number | null {
   } else if (normalized.includes('.')) {
     if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(normalized)) normalized = normalized.replace(/\./g, '')
   }
+
+  // Reject malformed values instead of coercing empty markers or invalid text to zero.
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null
   const parsed = Number(normalized)
   return Number.isFinite(parsed) ? parsed : null
 }
