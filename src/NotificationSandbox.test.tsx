@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import NotificationSandbox from './NotificationSandbox'
 
 afterEach(() => cleanup())
-import NotificationSandbox from './NotificationSandbox'
 
 describe('NotificationSandbox', () => {
   it('simulates an email using only a synthetic recipient', () => {
     render(<NotificationSandbox />)
     fireEvent.click(screen.getByRole('button', { name: /simular notificación/i }))
     expect(screen.getByText('Entregada (simulada)')).toBeTruthy()
-    expect(screen.getByText(/cliente@example\.invalid/)).toBeTruthy()
+    expect(screen.getAllByText(/cliente@example\.invalid/)).toHaveLength(2)
   })
 
   it('rejects real recipient addresses without sending anything', () => {
