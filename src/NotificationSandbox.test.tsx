@@ -23,6 +23,26 @@ describe('NotificationSandbox', () => {
     expect(screen.queryByText('Entregada (simulada)')).toBeNull()
   })
 
+  it('keeps the previous retry snapshot when a new simulation is rejected', () => {
+    render(<NotificationSandbox />)
+    fireEvent.change(screen.getByLabelText(/resultado a simular/i), {
+      target: { value: 'deferred' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /simular notificación/i }))
+    expect(screen.getByText('Diferida (simulada)')).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText(/destinatario ficticio/i), {
+      target: { value: 'persona@example.com' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /simular notificación/i }))
+    expect(screen.getByText(/no se admiten destinatarios reales/i)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /simular reintento/i }))
+    expect(screen.getByText('2 / 3')).toBeTruthy()
+    expect(screen.getByText('Destinatario').nextElementSibling?.textContent).toBe('cliente@example.invalid')
+    expect(screen.getByText('Diferida (simulada)')).toBeTruthy()
+  })
+
   it('retries with the original recipient and scenario after the form is edited', () => {
     render(<NotificationSandbox />)
     fireEvent.change(screen.getByLabelText(/resultado a simular/i), {
