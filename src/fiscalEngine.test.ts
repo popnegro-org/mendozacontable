@@ -60,4 +60,23 @@ describe('calculateIvaPeriod', () => {
       previousFreeAvailabilityBalance: 0,
     })).toThrow('no negativo')
   })
+
+  it('rejects amounts whose cent precision cannot be represented safely', () => {
+    expect(() => calculateIvaPeriod({
+      entries: [{ id: 'sale-1', component: 'debit', amount: 100_000_000_000_000, computable: true }],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    })).toThrow('rango seguro de centavos')
+  })
+
+  it('rejects accumulated debit totals that exceed the safe currency range', () => {
+    expect(() => calculateIvaPeriod({
+      entries: [
+        { id: 'sale-1', component: 'debit', amount: 50_000_000_000_000, computable: true },
+        { id: 'sale-2', component: 'debit', amount: 50_000_000_000_000, computable: true },
+      ],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    })).toThrow('rango seguro de centavos')
+  })
 })
