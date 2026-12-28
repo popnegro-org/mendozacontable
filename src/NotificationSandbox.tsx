@@ -58,7 +58,6 @@ export default function NotificationSandbox() {
     scenarioToRun: NotificationScenario = scenario,
     values: NotificationFormValues = { client, recipient, period, amount, scheduledAt, scenario: scenarioToRun },
   ) {
-    setRetryValues(values)
     setError('')
     const now = new Date().toISOString()
     const schedule = values.scheduledAt ? new Date(values.scheduledAt).toISOString() : now
@@ -82,6 +81,7 @@ export default function NotificationSandbox() {
         : 'No se pudo validar la simulación. Revisá los campos y volvé a intentar.')
       return
     }
+    setRetryValues(values)
     setHistory((current) => [...current, result.value])
   }
 
