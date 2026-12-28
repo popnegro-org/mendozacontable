@@ -87,6 +87,11 @@ describe('parseInvoiceWorkbook', () => {
     expect(result.valid[0]).toMatchObject({ netAmount: 1234, vatAmount: 1234, totalAmount: 2468 })
   })
 
+  it('preserves three-decimal fractional amounts below one', () => {
+    const dot = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '0.123', IVA: '0,123', Total: '0.246' }]))
+    expect(dot.valid[0]).toMatchObject({ netAmount: 0.123, vatAmount: 0.123, totalAmount: 0.246 })
+  })
+
   it('rejects impossible calendar dates', () => {
     const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, Fecha: '31/02/2026' }]))
     expect(result.valid).toHaveLength(0)
