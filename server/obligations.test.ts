@@ -37,6 +37,7 @@ describe('createObligation', () => {
     [{ ...validInput, dueDate: '2026-02-30' }, 'invalid_obligation_due_date'],
     [{ ...validInput, timezone: 'Mars/Olympus' }, 'invalid_obligation_timezone'],
     [{ ...validInput, referencePeriod: '2026-1' }, 'invalid_obligation_reference_period'],
+    [{ ...validInput, referencePeriod: '202613' }, 'invalid_obligation_reference_period'],
     [{ ...validInput, priority: 'urgent' }, 'invalid_obligation_priority'],
     [{ ...validInput, description: 42 }, 'invalid_obligation_description'],
   ])('rejects invalid input', (input, error) => {
@@ -50,6 +51,14 @@ describe('transitionObligation', () => {
     expect(transitionObligation(created.value, 'blocked', 'member|operator', '2026-12-02T10:00:00Z')).toEqual({
       valid: false,
       error: 'obligation_block_reason_required',
+    })
+  })
+
+  it('rejects a non-string transition reason', () => {
+    if (!created.valid) throw new Error('fixture invalid')
+    expect(transitionObligation(created.value, 'blocked', 'member|operator', '2026-12-02T10:00:00Z', 42 as unknown as string)).toEqual({
+      valid: false,
+      error: 'invalid_obligation_reason',
     })
   })
 
