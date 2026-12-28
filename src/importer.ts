@@ -126,7 +126,11 @@ function parseAmount(value: unknown): number | null {
   if (normalized.includes(',') && normalized.includes('.')) {
     if (normalized.lastIndexOf(',') > normalized.lastIndexOf('.')) normalized = normalized.replace(/\./g, '').replace(',', '.')
     else normalized = normalized.replace(/,/g, '')
-  } else if (normalized.includes(',')) normalized = normalized.replace(',', '.')
+  } else if (normalized.includes(',')) {
+    normalized = /^[1-9]\d{0,2}(,\d{3})+$/.test(normalized) ? normalized.replace(/,/g, '') : normalized.replace(',', '.')
+  } else if (normalized.includes('.')) {
+    if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(normalized)) normalized = normalized.replace(/\./g, '')
+  }
   const parsed = Number(normalized)
   return Number.isFinite(parsed) ? parsed : null
 }
