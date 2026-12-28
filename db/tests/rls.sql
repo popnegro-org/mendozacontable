@@ -25,6 +25,28 @@ INSERT INTO tax_periods (id, tenant_id, client_id, period) VALUES
   ('30000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '202611'),
   ('40000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', '202611');
 
+INSERT INTO imports (id, tenant_id, client_id, tax_period_id, source_name, source_type, sha256, row_count) VALUES
+  ('41000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001',
+   '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001',
+   'iva-tenant-a.csv', 'csv', repeat('a', 64), 1),
+  ('42000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002',
+   '20000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001',
+   'iva-tenant-b.csv', 'csv', repeat('b', 64), 1);
+
+INSERT INTO invoices (
+  id, tenant_id, client_id, tax_period_id, import_id, issuer_cuit, document_type,
+  point_of_sale, document_number, issued_on, net_amount, vat_amount, total_amount,
+  fiscal_component, computable
+) VALUES
+  ('43000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001',
+   '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001',
+   '41000000-0000-4000-8000-000000000001', '30123456781', 'Factura A', 1, 1001,
+   DATE '2026-11-10', 1000.00, 210.00, 1210.00, 'credit', true),
+  ('44000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002',
+   '20000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001',
+   '42000000-0000-4000-8000-000000000002', '30712345679', 'Factura A', 1, 2001,
+   DATE '2026-11-11', 2000.00, 420.00, 2420.00, 'debit', true);
+
 INSERT INTO document_templates (id, tenant_id, name, work_type, created_by) VALUES
   ('50000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'Template A', 'monthly_accounting', 'subject-a'),
   ('60000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', 'Template B', 'monthly_accounting', 'subject-b');
@@ -70,6 +92,12 @@ BEGIN
   END IF;
   IF (SELECT count(*) FROM tax_periods) <> 2 THEN
     RAISE EXCEPTION 'RLS failure: tenant A should see exactly its two periods';
+  END IF;
+  IF (SELECT count(*) FROM imports) <> 1 THEN
+    RAISE EXCEPTION 'RLS failure: tenant A should see only its own IVA import';
+  END IF;
+  IF (SELECT count(*) FROM invoices) <> 1 THEN
+    RAISE EXCEPTION 'RLS failure: tenant A should see only its own IVA invoices';
   END IF;
   IF (SELECT count(*) FROM document_templates) <> 1 THEN
     RAISE EXCEPTION 'RLS failure: tenant A should see only its document template';
@@ -117,6 +145,36 @@ BEGIN
   END;
 
   BEGIN
+    INSERT INTO invoices (
+      tenant_id, client_id, tax_period_id, issuer_cuit, document_type,
+      point_of_sale, document_number, issued_on, net_amount, vat_amount, total_amount
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000002',
+      '20000000-0000-4000-8000-000000000001',
+      '40000000-0000-4000-8000-000000000001',
+      '30712345679', 'Factura A', 1, 9999, DATE '2026-11-12', 100, 21, 121
+    );
+    RAISE EXCEPTION 'RLS failure: cross-tenant invoice insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO invoices (
+      tenant_id, client_id, tax_period_id, issuer_cuit, document_type,
+      point_of_sale, document_number, issued_on, net_amount, vat_amount, total_amount
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000001',
+      '10000000-0000-4000-8000-000000000001',
+      '30000000-0000-4000-8000-000000000001',
+      '30123456781', 'Factura A', 1, 1001, DATE '2026-11-10', 1000, 210, 1210
+    );
+    RAISE EXCEPTION 'Integrity failure: duplicate IVA invoice should be rejected across imports';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+
+  BEGIN
     INSERT INTO imports (tenant_id, client_id, tax_period_id, source_name, source_type, sha256)
     VALUES (
       '00000000-0000-4000-8000-000000000001',
@@ -124,7 +182,7 @@ BEGIN
       '30000000-0000-4000-8000-000000000002',
       'cross-client.csv',
       'csv',
-      repeat('a', 64)
+      repeat('c', 64)
     );
     RAISE EXCEPTION 'Integrity failure: import linked to another client period';
   EXCEPTION WHEN foreign_key_violation THEN
