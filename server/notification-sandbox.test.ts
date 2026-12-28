@@ -53,6 +53,15 @@ describe('renderNotificationTemplate', () => {
     })
   })
 
+  it('rejects header injection introduced by a variable and timezone-naive timestamps', () => {
+    expect(renderNotificationTemplate({ ...template, subject: 'Hola {{client}}' }, {
+      ...base.variables, client: 'Ana\\r\\nBcc: victim@example.com',
+    })).toEqual({ valid: false, error: 'invalid_notification_subject' })
+    expect(simulateNotification({ ...base, scheduledAt: '2026-12-20T12:00:00', simulatedAt: '2026-12-20T12:00:00' })).toEqual({
+      valid: false, error: 'invalid_notification_schedule',
+    })
+  })
+
   it('rejects header injection and invalid templates', () => {
     expect(renderNotificationTemplate({ ...template, subject: 'Hola\\r\\nBcc: victim@example.com' }, base.variables)).toEqual({
       valid: false, error: 'invalid_notification_subject',
