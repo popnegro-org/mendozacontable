@@ -182,7 +182,7 @@ BEGIN
       '30000000-0000-4000-8000-000000000002',
       'cross-client.csv',
       'csv',
-      repeat('a', 64)
+      repeat('c', 64)
     );
     RAISE EXCEPTION 'Integrity failure: import linked to another client period';
   EXCEPTION WHEN foreign_key_violation THEN
