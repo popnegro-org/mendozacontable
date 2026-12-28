@@ -79,4 +79,36 @@ describe('calculateIvaPeriod', () => {
       previousFreeAvailabilityBalance: 0,
     })).toThrow('rango seguro de centavos')
   })
+
+  it('rejects a missing entries collection without throwing a runtime TypeError', () => {
+    expect(() => calculateIvaPeriod({
+      entries: undefined,
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    } as never)).toThrow('deben ser una lista')
+  })
+
+  it('rejects null entries before accessing their fields', () => {
+    expect(() => calculateIvaPeriod({
+      entries: [null],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    } as never)).toThrow('objeto válido')
+  })
+
+  it('validates the component even when an entry is not computable', () => {
+    expect(() => calculateIvaPeriod({
+      entries: [{ id: 'bad-component', component: 'other', amount: 10, computable: false }],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    } as never)).toThrow('Componente fiscal no reconocido')
+  })
+
+  it('rejects a non-boolean computable flag', () => {
+    expect(() => calculateIvaPeriod({
+      entries: [{ id: 'bad-flag', component: 'credit', amount: 10, computable: 'false' }],
+      previousTechnicalBalance: 0,
+      previousFreeAvailabilityBalance: 0,
+    } as never)).toThrow('debe ser booleano')
+  })
 })

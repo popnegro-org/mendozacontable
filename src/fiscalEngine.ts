@@ -29,6 +29,13 @@ export interface IvaPeriodSummary {
  * the professional review of the taxpayer's return.
  */
 export function calculateIvaPeriod(input: IvaPeriodInput): IvaPeriodSummary {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error('La entrada del período IVA no es válida.')
+  }
+  if (!Array.isArray(input.entries)) {
+    throw new Error('Los conceptos del período IVA deben ser una lista.')
+  }
+
   assertCurrencyAmount(input.previousTechnicalBalance, 'previousTechnicalBalance')
   assertCurrencyAmount(input.previousFreeAvailabilityBalance, 'previousFreeAvailabilityBalance')
 
@@ -38,9 +45,18 @@ export function calculateIvaPeriod(input: IvaPeriodInput): IvaPeriodSummary {
   let requiresReview = false
 
   for (const entry of input.entries) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw new Error('Cada concepto fiscal debe ser un objeto válido.')
+    }
     if (typeof entry.id !== 'string' || !entry.id.trim()) throw new Error('Cada concepto debe tener un identificador.')
     if (ids.has(entry.id)) throw new Error(`Concepto duplicado: ${entry.id}`)
     ids.add(entry.id)
+    if (entry.component !== 'debit' && entry.component !== 'credit') {
+      throw new Error(`Componente fiscal no reconocido: ${String(entry.component)}`)
+    }
+    if (typeof entry.computable !== 'boolean') {
+      throw new Error(`El indicador computable del concepto ${entry.id} debe ser booleano.`)
+    }
     assertCurrencyAmount(entry.amount, `amount:${entry.id}`)
 
     if (!entry.computable) {
@@ -51,11 +67,10 @@ export function calculateIvaPeriod(input: IvaPeriodInput): IvaPeriodSummary {
     if (entry.component === 'debit') {
       debitFiscal += entry.amount
       assertCurrencyAmount(debitFiscal, 'debitFiscal acumulado')
-    } else if (entry.component === 'credit') {
+    } else {
       creditFiscal += entry.amount
       assertCurrencyAmount(creditFiscal, 'creditFiscal acumulado')
     }
-    else throw new Error(`Componente fiscal no reconocido: ${String(entry.component)}`)
   }
 
   debitFiscal = roundCurrency(debitFiscal)
