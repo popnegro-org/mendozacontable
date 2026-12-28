@@ -29,8 +29,8 @@ export interface IvaPeriodSummary {
  * the professional review of the taxpayer's return.
  */
 export function calculateIvaPeriod(input: IvaPeriodInput): IvaPeriodSummary {
-  assertNonNegativeFinite(input.previousTechnicalBalance, 'previousTechnicalBalance')
-  assertNonNegativeFinite(input.previousFreeAvailabilityBalance, 'previousFreeAvailabilityBalance')
+  assertCurrencyAmount(input.previousTechnicalBalance, 'previousTechnicalBalance')
+  assertCurrencyAmount(input.previousFreeAvailabilityBalance, 'previousFreeAvailabilityBalance')
 
   const ids = new Set<string>()
   let debitFiscal = 0
@@ -38,18 +38,23 @@ export function calculateIvaPeriod(input: IvaPeriodInput): IvaPeriodSummary {
   let requiresReview = false
 
   for (const entry of input.entries) {
-    if (!entry.id.trim()) throw new Error('Cada concepto debe tener un identificador.')
+    if (typeof entry.id !== 'string' || !entry.id.trim()) throw new Error('Cada concepto debe tener un identificador.')
     if (ids.has(entry.id)) throw new Error(`Concepto duplicado: ${entry.id}`)
     ids.add(entry.id)
-    assertNonNegativeFinite(entry.amount, `amount:${entry.id}`)
+    assertCurrencyAmount(entry.amount, `amount:${entry.id}`)
 
     if (!entry.computable) {
       requiresReview = true
       continue
     }
 
-    if (entry.component === 'debit') debitFiscal += entry.amount
-    else if (entry.component === 'credit') creditFiscal += entry.amount
+    if (entry.component === 'debit') {
+      debitFiscal += entry.amount
+      assertCurrencyAmount(debitFiscal, 'debitFiscal acumulado')
+    } else if (entry.component === 'credit') {
+      creditFiscal += entry.amount
+      assertCurrencyAmount(creditFiscal, 'creditFiscal acumulado')
+    }
     else throw new Error(`Componente fiscal no reconocido: ${String(entry.component)}`)
   }
 
@@ -67,12 +72,17 @@ export function calculateIvaPeriod(input: IvaPeriodInput): IvaPeriodSummary {
   }
 }
 
-function assertNonNegativeFinite(value: number, field: string): void {
-  if (!Number.isFinite(value) || value < 0) {
-    throw new Error(`${field} debe ser un importe numérico finito y no negativo.`)
+function assertCurrencyAmount(value: number, field: string): void {
+  const cents = Math.round(value * 100)
+  if (!Number.isFinite(value) || value < 0 || !Number.isSafeInteger(cents)) {
+    throw new Error(`${field} debe ser un importe no negativo dentro del rango seguro de centavos.`)
   }
 }
 
 function roundCurrency(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100
+  const cents = Math.round((value + Number.EPSILON) * 100)
+  if (!Number.isFinite(value) || !Number.isSafeInteger(cents)) {
+    throw new Error('El resultado supera el rango seguro de precisión monetaria.')
+  }
+  return cents / 100
 }
