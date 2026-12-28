@@ -1,5 +1,5 @@
 -- Ephemeral PostgreSQL integration test for tenant isolation and relational integrity.
--- Run only against a disposable database after 0001_initial.sql.
+-- Run only against a disposable database after 0001_initial.sql and 0002_document_control.sql.
 
 BEGIN;
 
@@ -31,7 +31,7 @@ INSERT INTO document_templates (id, tenant_id, name, work_type, created_by) VALU
 
 INSERT INTO document_template_items (id, tenant_id, template_id, label, position) VALUES
   ('70000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'Requirement A', 0),
-  ('80000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000001', 'Requirement B', 0);
+  ('80000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000001', 'Requirement B', 0);
 
 INSERT INTO client_document_checklists
   (id, tenant_id, client_id, tax_period_id, template_id, template_version, created_by)
@@ -85,9 +85,33 @@ BEGIN
   END IF;
 
   BEGIN
+    INSERT INTO document_templates (tenant_id, name, work_type, created_by)
+    VALUES ('00000000-0000-4000-8000-000000000002', 'Cross-tenant template', 'monthly_accounting', 'subject-a');
+    RAISE EXCEPTION 'RLS failure: cross-tenant document template insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO client_document_checklists
+      (tenant_id, client_id, tax_period_id, template_id, template_version, created_by)
+    VALUES (
+      '00000000-0000-4000-8000-000000000001',
+      '10000000-0000-4000-8000-000000000001',
+      '30000000-0000-4000-8000-000000000001',
+      '60000000-0000-4000-8000-000000000001',
+      1,
+      'subject-a'
+    );
+    RAISE EXCEPTION 'Integrity failure: checklist linked to another tenant template';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+
+  BEGIN
     INSERT INTO clients (tenant_id, legal_name, tax_id)
     VALUES ('00000000-0000-4000-8000-000000000002', 'Cross-tenant write', '30666666665');
-    RAISE EXCEPTION 'RLS failure: cross-tenant insert unexpectedly succeeded';
+    RAISE EXCEPTION 'RLS failure: cross-tenant client insert unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
