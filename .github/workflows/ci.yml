@@ -55,6 +55,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Apply initial schema
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0001_initial.sql
+      - name: Apply document control schema
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0002_document_control.sql
+      - name: Verify document control constraints and idempotency
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/tests/document-control.sql
       - name: Setup Node for provisioning integration test
         uses: actions/setup-node@v4
         with:
