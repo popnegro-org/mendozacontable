@@ -82,6 +82,11 @@ describe('parseInvoiceWorkbook', () => {
     expect(result.valid[0]?.totalAmount).toBe(1493.75)
   })
 
+  it('parses grouped integer amounts without treating thousands as decimals', () => {
+    const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, 'Neto gravado': '1.234', IVA: '1,234', Total: '2.468' }]))
+    expect(result.valid[0]).toMatchObject({ netAmount: 1234, vatAmount: 1234, totalAmount: 2468 })
+  })
+
   it('rejects impossible calendar dates', () => {
     const result = parseInvoiceWorkbook(makeWorkbook([{ ...validRow, Fecha: '31/02/2026' }]))
     expect(result.valid).toHaveLength(0)
