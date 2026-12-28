@@ -27,7 +27,7 @@ export interface RenderedNotification {
 }
 
 export interface SimulationEvent {
-  type: 'queued' | 'attempt_simulated' | 'retry_scheduled'
+  type: 'queued' | 'attempt_simulated' | 'retry_scheduled' | 'cancelled'
   at: string
   attempt: number
   status: SimulatedNotificationStatus
@@ -241,5 +241,31 @@ export function simulateNotification(input: SimulateNotificationInput): Notifica
   return {
     valid: true,
     value: { status, idempotencyKey, rendered: rendered.value, attempt, nextAttemptAt, events },
+  }
+}
+
+
+export function cancelNotificationSimulation(
+  simulation: NotificationSimulation,
+  cancelledAt: string,
+): NotificationResult<NotificationSimulation> {
+  if (!simulation || !Array.isArray(simulation.events) || !isValidTimestamp(cancelledAt)) {
+    return { valid: false, error: 'invalid_notification_cancellation' }
+  }
+  if (!['queued', 'deferred_simulated', 'failed_simulated'].includes(simulation.status) || !simulation.nextAttemptAt) {
+    return { valid: false, error: 'notification_not_cancellable' }
+  }
+  const timestamp = new Date(cancelledAt).toISOString()
+  const event: SimulationEvent = {
+    type: 'cancelled',
+    at: timestamp,
+    attempt: simulation.attempt,
+    status: 'cancelled',
+    detailCode: 'simulation_cancelled',
+    nextAttemptAt: null,
+  }
+  return {
+    valid: true,
+    value: { ...simulation, status: 'cancelled', nextAttemptAt: null, events: [...simulation.events, event] },
   }
 }
