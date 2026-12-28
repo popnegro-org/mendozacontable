@@ -59,7 +59,7 @@ describe('transitionObligation', () => {
 
   it('rejects a non-string transition reason', () => {
     if (!created.valid) throw new Error('fixture invalid')
-    expect(transitionObligation(created.value, 'blocked', 'member|operator', '2026-12-02T10:00:00Z', 42 as unknown as string)).toEqual({
+    expect(transitionObligation(created.value.obligation, 'blocked', 'member|operator', '2026-12-02T10:00:00Z', 42 as unknown as string)).toEqual({
       valid: false,
       error: 'invalid_obligation_reason',
     })
@@ -67,7 +67,7 @@ describe('transitionObligation', () => {
 
   it('records completion actor and timestamp and preserves a transition event', () => {
     if (!created.valid) throw new Error('fixture invalid')
-    const result = transitionObligation(created.value, 'completed', 'member|accountant', '2026-12-02T10:00:00Z')
+    const result = transitionObligation(created.value.obligation, 'completed', 'member|accountant', '2026-12-02T10:00:00Z')
     expect(result).toMatchObject({
       valid: true,
       value: {
@@ -79,7 +79,7 @@ describe('transitionObligation', () => {
 
   it('allows reopening completed obligations and clears completion metadata', () => {
     if (!created.valid) throw new Error('fixture invalid')
-    const completed = transitionObligation(created.value, 'completed', 'member|owner', '2026-12-02T10:00:00Z')
+    const completed = transitionObligation(created.value.obligation, 'completed', 'member|owner', '2026-12-02T10:00:00Z')
     if (!completed.valid) throw new Error('transition invalid')
     const reopened = transitionObligation(completed.value.obligation, 'in_progress', 'member|owner', '2026-12-03T10:00:00Z')
     expect(reopened).toMatchObject({
@@ -90,7 +90,7 @@ describe('transitionObligation', () => {
 
   it('rejects transitions from cancelled obligations', () => {
     if (!created.valid) throw new Error('fixture invalid')
-    const cancelled = transitionObligation(created.value, 'cancelled', 'member|owner', '2026-12-02T10:00:00Z', 'Duplicada')
+    const cancelled = transitionObligation(created.value.obligation, 'cancelled', 'member|owner', '2026-12-02T10:00:00Z', 'Duplicada')
     if (!cancelled.valid) throw new Error('transition invalid')
     expect(transitionObligation(cancelled.value.obligation, 'pending', 'member|owner', '2026-12-03T10:00:00Z')).toEqual({
       valid: false,
