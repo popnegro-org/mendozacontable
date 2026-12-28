@@ -87,7 +87,7 @@ export function createObligation(input: unknown, actor: string, now: string): Do
   const referencePeriod = candidate.referencePeriod === undefined || candidate.referencePeriod === null
     ? null
     : typeof candidate.referencePeriod === 'string' ? candidate.referencePeriod : undefined
-  if (referencePeriod === undefined || (referencePeriod !== null && !/^\d{6}$/.test(referencePeriod))) {
+  if (referencePeriod === undefined || (referencePeriod !== null && !/^(?:\d{4})(?:0[1-9]|1[0-2])$/.test(referencePeriod))) {
     return { valid: false, error: 'invalid_obligation_reference_period' }
   }
 
