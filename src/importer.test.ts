@@ -47,6 +47,11 @@ describe('validateWorkbookArchive', () => {
     expect(validateWorkbookArchive(buffer)).toContain('tamaño expandido')
   })
 
+  it('rejects truncated ZIP local headers without throwing', () => {
+    const truncatedZipHeader = new Uint8Array([0x50, 0x4b, 0x03, 0x04]).buffer
+    expect(validateWorkbookArchive(truncatedZipHeader)).toContain('directorio ZIP válido')
+  })
+
   it('allows non-ZIP input to continue through CSV parsing', () => {
     const csv = new TextEncoder().encode('CUIT,Fecha')
     expect(validateWorkbookArchive(csv.buffer)).toBeNull()

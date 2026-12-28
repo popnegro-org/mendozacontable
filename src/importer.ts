@@ -37,6 +37,10 @@ export function validateWorkbookArchive(buffer: ArrayBuffer): string | null {
   const view = new DataView(buffer)
   if (view.byteLength < 4 || view.getUint32(0, true) !== 0x04034b50) return null
 
+  // A ZIP end-of-central-directory record is at least 22 bytes long.
+  // Guard before scanning so a truncated PK header cannot cause a negative DataView offset.
+  if (view.byteLength < 22) return 'El archivo XLSX no contiene un directorio ZIP válido.'
+
   const minimumEndRecord = Math.max(0, view.byteLength - 22 - 0xffff)
   let endRecord = -1
   for (let offset = view.byteLength - 22; offset >= minimumEndRecord; offset -= 1) {
