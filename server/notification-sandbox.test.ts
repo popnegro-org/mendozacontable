@@ -64,7 +64,7 @@ describe('renderNotificationTemplate', () => {
   })
 
   it('rejects header injection and invalid templates', () => {
-    expect(renderNotificationTemplate({ ...template, subject: 'Hola\\r\\nBcc: victim@example.com' }, base.variables)).toEqual({
+    expect(renderNotificationTemplate({ ...template, subject: 'Hola\r\nBcc: victim@example.com' }, base.variables)).toEqual({
       valid: false, error: 'invalid_notification_subject',
     })
     expect(renderNotificationTemplate({ ...template, bodyText: 'x'.repeat(20_001) }, base.variables)).toEqual({
