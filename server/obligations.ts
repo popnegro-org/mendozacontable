@@ -64,7 +64,7 @@ function isTimezone(value: string): boolean {
   }
 }
 
-export function createObligation(input: unknown, actor: string, now: string): DomainResult<Obligation> {
+export function createObligation(input: unknown, actor: string, now: string): DomainResult<{ obligation: Obligation; event: ObligationEvent }> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { valid: false, error: 'invalid_obligation' }
   if (!actor.trim() || !Number.isFinite(Date.parse(now))) return { valid: false, error: 'invalid_obligation_actor_or_timestamp' }
 
@@ -107,15 +107,20 @@ export function createObligation(input: unknown, actor: string, now: string): Do
     return { valid: false, error: 'invalid_obligation_priority' }
   }
 
+  const timestamp = new Date(now).toISOString()
+  const obligation: Obligation = {
+    title, description, category, referencePeriod,
+    dueDate: candidate.dueDate, timezone: candidate.timezone,
+    assigneeSubject: typeof candidate.assigneeSubject === 'string' ? candidate.assigneeSubject.trim() : null,
+    priority: priority as ObligationPriority,
+    status: 'pending', createdBy: actor, createdAt: timestamp,
+    completedBy: null, completedAt: null, blockedReason: null, cancelledReason: null,
+  }
   return {
     valid: true,
     value: {
-      title, description, category, referencePeriod,
-      dueDate: candidate.dueDate, timezone: candidate.timezone,
-      assigneeSubject: typeof candidate.assigneeSubject === 'string' ? candidate.assigneeSubject.trim() : null,
-      priority: priority as ObligationPriority,
-      status: 'pending', createdBy: actor, createdAt: new Date(now).toISOString(),
-      completedBy: null, completedAt: null, blockedReason: null, cancelledReason: null,
+      obligation,
+      event: { type: 'created', actor, at: timestamp, from: null, to: 'pending', reason: null },
     },
   }
 }
